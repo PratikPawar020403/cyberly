@@ -73,9 +73,9 @@
     { "stars": 3, "requires": ["survived", "moneySafe", "dataSafe", "reported"] }
   ],
   "scamCard": {
-    "titleKey": "scamCardTitle",
-    "trickKey": "scamTrick",
-    "warningKey": "scamWarning",
-    "defenseKey": "scamDefense"
+    "titleKey": "title",
+    "trickKey": "trick",
+    "warningKey": "warning",
+    "defenseKey": "defense"
   }
 }

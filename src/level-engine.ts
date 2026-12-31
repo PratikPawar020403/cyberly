@@ -249,9 +249,11 @@ function validateText(value: unknown, definition: LevelDefinition, file: string)
       };
     }
 
-    const rawChoices = record(sceneText.choices, file, `scenes.${scene.id}.choices`);
     const choices: Record<string, string> = {};
-    for (const choice of scene.choices) choices[choice.id] = string(rawChoices[choice.id], file, `scenes.${scene.id}.choices.${choice.id}`);
+    if (scene.choices.length > 0) {
+      const rawChoices = record(sceneText.choices, file, `scenes.${scene.id}.choices`);
+      for (const choice of scene.choices) choices[choice.id] = string(rawChoices[choice.id], file, `scenes.${scene.id}.choices.${choice.id}`);
+    }
     scenes[scene.id] = { messages, choices };
 
     if (scene.ending) {

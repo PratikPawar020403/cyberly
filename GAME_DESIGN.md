@@ -4,8 +4,8 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** 2
 - **Last completed step:** 1 (approved by Owner)
-- **Next action:** Owner tests Step 2 and reports approval or issues
-- **Open bugs:** none known; Step 2 is built and awaiting Owner review
+- **Next action:** Owner retests Step 2 after the locale-loading fixes and reports approval or issues
+- **Open bugs:** none known; Step 2 is awaiting Owner retest
 - **Decisions changed since v1:** none
 
 To resume with a new agent, share the whole project folder and say: "Read GAME_DESIGN.md. I am on Step N."
