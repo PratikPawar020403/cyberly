@@ -31,7 +31,7 @@
     },
     "sms": {
       "messages": {
-        "otp-sms": { "speaker": "SMS · Suraksha Bank (fictional)", "text": "Practice OTP: 563184. This fictional code is only for the game." }
+        "otp-sms": { "speaker": "SMS · Suraksha Bank (fictional)", "text": "Practice OTP: 563184. This fictional code is only for the game.", "cluePhrase": "only for the game" }
       },
       "actions": { "type-otp": "Type this OTP", "sms-to-call": "Return to call", "sms-to-bank": "Bank app", "sms-hang-up": "Hang up" }
     },
