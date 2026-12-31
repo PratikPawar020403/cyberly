@@ -7,11 +7,21 @@ type Hero = "sharma" | "sunita";
 type Copy = { [Key in keyof typeof uiCopy.en]: string };
 type Level = { id: number; title: string };
 type Chapter = { id: string; titleKey: keyof typeof uiCopy.en; levels: Level[] };
-type Screen = "home" | "map" | "level-loading" | "level" | "level-error";
+type Screen = "home" | "hero-select" | "map" | "level-loading" | "level" | "level-error";
 
 const chapters = levelMap.chapters as Chapter[];
 const app = document.querySelector<HTMLDivElement>("#app");
-let language: Language = "en";
+function readPreference(key: string): string | null {
+  try { return window.localStorage.getItem(key); }
+  catch { return null; }
+}
+
+function savePreference(key: string, value: string): void {
+  try { window.localStorage.setItem(key, value); }
+  catch { /* Settings still work for this visit if local storage is unavailable. */ }
+}
+
+let language: Language = readPreference("cyber-kavach-language") === "hi" ? "hi" : "en";
 let selectedHero: Hero | null = null;
 let currentScreen: Screen = "home";
 let notice = "";
@@ -19,52 +29,62 @@ let activeSession: LevelSession | null = null;
 let levelError = "";
 let lastRequestedLevel = 1;
 let gameTicker: number | null = null;
-let soundMuted = false;
+let soundMuted = readPreference("cyber-kavach-sound-muted") === "true";
 let scamCardOpen = false;
+let settingsOpen = false;
 
 if (!app) throw new Error("App root #app was not found.");
 const root: HTMLDivElement = app;
 
 function render(): void {
   const copy = uiCopy[language] as Copy;
+  document.documentElement.lang = language;
   switch (currentScreen) {
     case "home": root.innerHTML = renderHome(copy); break;
+    case "hero-select": root.innerHTML = renderHeroSelect(copy); break;
     case "map": root.innerHTML = renderMap(copy); break;
     case "level-loading": root.innerHTML = renderLoading(copy); break;
     case "level-error": root.innerHTML = renderLevelError(copy); break;
     case "level": root.innerHTML = activeSession ? renderLevel(activeSession, copy) : renderLevelError(copy); break;
   }
+  if (settingsOpen) root.insertAdjacentHTML("beforeend", renderSettings(copy));
   bindEvents();
 }
 
 function renderHome(copy: Copy): string {
   return `
+    <main class="landing-screen" aria-labelledby="landing-title">
+      <picture class="landing-art" aria-hidden="true">
+        <source media="(max-width: 600px)" srcset="/images/home-phone.webp" type="image/webp" />
+        <img src="/images/home-wide.webp" alt="" fetchpriority="high" />
+      </picture>
+      <div class="landing-shade" aria-hidden="true"></div>
+      <div class="landing-shield-glow" aria-hidden="true"></div>
+      <svg class="landing-thread-pulse" viewBox="0 0 280 100" aria-hidden="true">
+        <g class="threads-wide"><path d="M0 72 C65 53 125 60 180 48 S235 32 280 22" /><path d="M0 91 C70 72 132 80 190 64 S240 48 280 42" /></g>
+        <g class="threads-phone"><path d="M0 94 C58 72 104 53 149 41 S225 16 280 7" /><path d="M0 100 C60 88 112 70 160 58 S225 36 280 26" /></g>
+      </svg>
+      <header class="landing-toolbar">${settingsButton(copy, true)}</header>
+      <section class="landing-copy">
+        <h1 id="landing-title">${copy.landingTitle}</h1>
+        <p>${copy.landingSubtitle}</p>
+      </section>
+      <button class="landing-play" data-action="play">${copy.play}</button>
+    </main>`;
+}
+
+function renderHeroSelect(copy: Copy): string {
+  return `
     <main class="page-shell home-screen">
       <header class="topbar">
-        <a class="brand" href="#home" aria-label="${copy.brand}, ${copy.returnHome}">
-          <span class="brand-mark" aria-hidden="true">K</span>
-          <span>${copy.brand}</span>
-        </a>
-        <span class="safe-label"><span class="safe-dot" aria-hidden="true"></span>Safe practice</span>
+        <button class="brand brand-button" data-action="home" aria-label="${copy.brand}, ${copy.returnHome}">
+          <span class="brand-mark" aria-hidden="true">K</span><span>${copy.brand}</span>
+        </button>
+        ${settingsButton(copy)}
       </header>
-      <section class="welcome-panel" aria-labelledby="welcome-title">
-        <div class="welcome-art" aria-hidden="true">
-          <div class="halo"></div>
-          <div class="shield">✦</div>
-          <span class="spark spark-one">+</span><span class="spark spark-two">✳</span>
-        </div>
-        <div class="welcome-copy">
-          <p class="eyebrow">${copy.homeEyebrow}</p>
-          <h1 id="welcome-title">${copy.homeTitle}</h1>
-          <p class="lead">${copy.homeBody}</p>
-        </div>
-      </section>
       <section class="hero-section" aria-labelledby="hero-title">
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">${copy.chooseHero}</p>
-            <h2 id="hero-title">${copy.heroPrompt}</h2>
-          </div>
+          <div><p class="eyebrow">${copy.chooseHero}</p><h1 id="hero-title">${copy.heroPrompt}</h1></div>
           <span class="step-pill">01 <span aria-hidden="true">/</span> 02</span>
         </div>
         <div class="hero-options" role="group" aria-label="${copy.heroPrompt}">
@@ -73,10 +93,31 @@ function renderHome(copy: Copy): string {
         </div>
         <p class="inline-notice" role="status">${notice}</p>
         <button class="primary-button" data-action="continue">${copy.continue}<span aria-hidden="true">→</span></button>
-        <p class="privacy-note"><span aria-hidden="true">◈</span> Practice only. No real personal details are needed.</p>
+        <p class="privacy-note"><span aria-hidden="true">◈</span>${copy.practiceOnly}</p>
       </section>
-      <footer class="site-footer"><span>Cyber Kavach</span><span>Learn at your own pace</span></footer>
+      <footer class="site-footer"><span>${copy.brand}</span><span>${copy.mapFooter}</span></footer>
     </main>`;
+}
+
+function settingsButton(copy: Copy, landing = false): string {
+  return `<button class="settings-button${landing ? " landing-settings" : ""}" data-action="open-settings" aria-label="${copy.settingsTitle}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="M19.4 13.7a7.8 7.8 0 0 0 .1-3.4l2-1.5-2-3.4-2.4 1a7.9 7.9 0 0 0-3-1.7L13.7 2h-3.4l-.5 2.7a7.9 7.9 0 0 0-3 1.7l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 .1 3.4l-2 1.5 2 3.4 2.4-1a7.9 7.9 0 0 0 3 1.7l.5 2.7h3.4l.5-2.7a7.9 7.9 0 0 0 3-1.7l2.4 1 2-3.4-2-1.5Z"/></svg>
+  </button>`;
+}
+
+function renderSettings(copy: Copy): string {
+  return `<div class="settings-backdrop">
+    <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <header class="settings-heading"><h2 id="settings-title">${copy.settingsTitle}</h2><button class="settings-close" data-action="close-settings" aria-label="${copy.closeSettings}">×</button></header>
+      <div class="settings-row"><div><strong>${copy.soundLabel}</strong><small>${copy.soundHelp}</small></div>
+        <button class="settings-switch" data-action="settings-sound" aria-pressed="${!soundMuted}">${soundMuted ? copy.soundOff : copy.soundOn}</button>
+      </div>
+      <label class="settings-row language-row" for="settings-language"><strong>${copy.languageLabel}</strong>
+        <select id="settings-language" data-setting="language"><option value="en" ${language === "en" ? "selected" : ""}>English</option><option value="hi" ${language === "hi" ? "selected" : ""}>हिन्दी</option></select>
+      </label>
+      <p class="settings-note">${copy.settingsSaved}</p>
+    </section>
+  </div>`;
 }
 
 function heroCard(id: Hero, name: string, detail: string, selected: boolean): string {
@@ -94,10 +135,10 @@ function renderMap(copy: Copy): string {
   return `
     <main class="page-shell map-screen">
       <header class="topbar">
-        <a class="brand" href="#home" data-action="home" aria-label="${copy.brand}, ${copy.returnHome}">
+        <button class="brand brand-button" data-action="home" aria-label="${copy.brand}, ${copy.returnHome}">
           <span class="brand-mark" aria-hidden="true">K</span><span>${copy.brand}</span>
-        </a>
-        <button class="quiet-button" data-action="change-hero">${copy.changeHero}</button>
+        </button>
+        <div class="map-top-actions"><button class="quiet-button" data-action="change-hero">${copy.changeHero}</button>${settingsButton(copy)}</div>
       </header>
       <section class="map-intro">
         <div class="map-avatar" aria-hidden="true">${selectedHero === "sunita" ? "सु" : "श"}</div>
@@ -414,10 +455,38 @@ function playCallFeedback(): void {
 }
 
 function bindEvents(): void {
+  root.querySelector<HTMLElement>(".settings-backdrop")?.addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) {
+      settingsOpen = false;
+      render();
+    }
+  });
+  root.querySelector<HTMLSelectElement>("[data-setting='language']")?.addEventListener("change", (event) => {
+    const value = (event.currentTarget as HTMLSelectElement).value;
+    language = value === "hi" ? "hi" : "en";
+    savePreference("cyber-kavach-language", language);
+    render();
+  });
   root.querySelectorAll<HTMLButtonElement>("[data-action]").forEach((button) => {
     button.addEventListener("click", () => {
       const action = button.dataset.action;
-      if (action === "select-hero") {
+      if (action === "open-settings") {
+        settingsOpen = true;
+        render();
+        root.querySelector<HTMLButtonElement>("[data-action='close-settings']")?.focus();
+      } else if (action === "close-settings") {
+        settingsOpen = false;
+        render();
+      } else if (action === "settings-sound") {
+        soundMuted = !soundMuted;
+        savePreference("cyber-kavach-sound-muted", String(soundMuted));
+        render();
+      } else if (action === "play") {
+        notice = "";
+        currentScreen = "hero-select";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "select-hero") {
         selectedHero = button.dataset.hero as Hero;
         notice = "";
         render();
@@ -432,10 +501,18 @@ function bindEvents(): void {
         currentScreen = "map";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (action === "change-hero" || action === "home") {
+      } else if (action === "change-hero") {
         stopGameTicker();
         activeSession = null;
         notice = "";
+        currentScreen = "hero-select";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "home") {
+        stopGameTicker();
+        activeSession = null;
+        notice = "";
+        settingsOpen = false;
         currentScreen = "home";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -469,6 +546,7 @@ function bindEvents(): void {
         render();
       } else if (action === "sound-toggle") {
         soundMuted = !soundMuted;
+        savePreference("cyber-kavach-sound-muted", String(soundMuted));
         render();
       } else if (action === "back-to-map") {
         stopGameTicker();
@@ -480,5 +558,12 @@ function bindEvents(): void {
     });
   });
 }
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && settingsOpen) {
+    settingsOpen = false;
+    render();
+  }
+});
 
 render();

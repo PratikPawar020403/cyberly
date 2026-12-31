@@ -124,6 +124,14 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 - Text kept separate for English and Hindi.
 - Progress saved on the device only.
 
+### Final home screen design
+- `home_reference.png` is the visual target. Use `home_wide.png` as the wide-screen artwork and `home_phone.png` on phones; ship compressed WebP copies for the app.
+- Render the title `CYBER KAVACH`, the subtitle `Learn to protect your digital world`, the PLAY button and the settings gear as HTML and CSS over the artwork.
+- PLAY opens Sharma ji and Sunita ji selection, then the level map.
+- Settings provide sound on/off and English/Hindi selection. Store those preferences on the device only.
+- Keep the home motion gentle: a soft shield glow and a slow red-thread pulse. Turn both off for reduced-motion preferences.
+- At 360px wide, keep both heroes' faces and all interface text visible.
+
 ## 9. Build steps
 Mark `[x]` only after the Owner has tested and approved.
 
@@ -143,3 +151,4 @@ Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional 
 
 ## 11. Change log
 - v1 (31 Dec 2026): first design.
+- 31 Dec 2026: finalized the responsive illustrated home screen and its navigation, settings and motion rules. Step 2 approval status is unchanged.
