@@ -4,9 +4,9 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** 2
 - **Last completed step:** 1 (approved by Owner)
-- **Next action:** Owner retests Step 2 after the locale-loading fixes and reports approval or issues
-- **Open bugs:** none known; Step 2 is awaiting Owner retest
-- **Decisions changed since v1:** none
+- **Next action:** Owner playtests the action-led Level 1 before approving Step 2
+- **Open bugs:** Step 2 remains unapproved until an unbriefed player can follow the phone actions, feel the timer pressure and ask to replay
+- **Decisions changed since v1:** Step 2 now uses action-led phone play, short post-play feedback and varied live-call replays
 
 To resume with a new agent, share the whole project folder and say: "Read GAME_DESIGN.md. I am on Step N."
 
@@ -28,7 +28,7 @@ An ordinary Indian citizen goes from knowing nothing about cyber fraud to being 
 5. Simple language, large text, mobile first.
 
 ## 3. Story and hero
-The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bought a first smartphone. A friendly guide, **Cyber Didi**, explains after each choice. The recurring villain group, **The Jaal Gang**, gets smarter in each chapter.
+The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bought a first smartphone. A friendly guide, **Cyber Didi**, speaks briefly when needed and after play. The recurring villain group, **The Jaal Gang**, gets smarter in each chapter.
 
 ## 4. Core mechanics
 | Mechanic | What the player does |
@@ -42,6 +42,16 @@ The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bou
 | Evidence locker | Collects screenshots, transaction ID (UTR), number, time |
 | Practice complaint | Fills a mock complaint form |
 | Scam cards | Each level unlocks a card: trick, warning sign, defence |
+
+**Rules for every level**
+- Make the player act inside the simulated phone and see the result. Do not wrap a quiz in a phone frame.
+- For a call, start on a ringing screen with Accept and Decline. Let the player hang up while the call is live, and offer the relevant phone actions such as opening a message or app.
+- Keep scene flow, caller lines, timed events, actions and consequences in level JSON. Screens render the data and do not hard-code a level's story.
+- Keep in-play text short. Save explanations for the end, at no more than two short lines.
+- Show a visible countdown when a scammer applies time pressure, and let the scammer's pressure rise as it runs down. Vary caller lines and timing on replay.
+- Reward safe actions and spotted clues with score and stars. Show consequences as simulated phone activity, then let the player flip open the scam card.
+- Give the player a clear action at every moment, including a way to end a simulated call.
+- Start sound and vibration only after a player gesture. Provide a mute control and respect reduced-motion settings.
 
 **Meters:** Money, Personal Data, Peace of Mind.
 **Stars:** 1 = survived, 2 = protected money and data, 3 = also reported correctly.
@@ -102,6 +112,9 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 - Fake links use `.example` domains. Fake phone numbers are visibly fake (e.g. 00000-12345).
 - The game never asks for real names, numbers, OTPs, passwords or bank details.
 - No real calls or links from inside scenarios.
+- In-game reporting actions stay simulated; do not send a real report or transmit scenario data.
+- Simulated OTP entry accepts only the fake OTP shown inside that level. Never collect or transmit entered digits.
+- Sound and vibration are local interface effects. Never access the microphone or send scenario activity to a server.
 - Level 18 is non-explicit: no images, only text.
 - Teach warning signs, not how to run a scam.
 
@@ -115,7 +128,7 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 Mark `[x]` only after the Owner has tested and approved.
 
 - [x] **Step 1. Skeleton.** Project setup, home screen, hero choice, level map. *Test:* opens on phone; only Level 1 is unlocked.
-- [ ] **Step 2. Level engine + Level 1.** Phone simulator, choices, meters, lesson, rewind, stars. *Test:* play right and wrong paths.
+- [ ] **Step 2. Level engine + Level 1.** Action-led simulated phone, JSON scene flow, call timer, consequences, score, stars and replay. *Test:* an unbriefed player can act, feels the pressure and asks to replay.
 - [ ] **Step 3. Save progress, scam cards.** *Test:* close and reopen; progress stays.
 - [ ] **Step 4. Levels 2 to 6**, including red flag hunt and mixed inbox. *Test:* finish Chapter A.
 - [ ] **Step 5. Polish and Hindi.** Language switch, sound toggle, large text. *Test:* a family member plays without help.

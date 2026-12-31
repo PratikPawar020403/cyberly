@@ -1,62 +1,93 @@
 {
   "title": "The OTP call",
+  "bankName": "Suraksha Bank",
   "callerNumber": "00000-12345",
+  "cardNumber": "00000-54321",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
   "scenes": {
-    "incoming-call": {
+    "ringing": {
       "messages": {
-        "caller-claim": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Your card will be blocked in 10 minutes. Tell me the OTP that just arrived so I can keep it active." },
+        "ringing-call": { "speaker": "Suraksha Bank · fictional", "text": "Incoming practice call." }
+      },
+      "actions": { "accept": "Accept", "decline": "Decline" }
+    },
+    "live-call": {
+      "messages": {
+        "caller-open": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Your card will be blocked in 10 minutes. Tell me the code that just arrived.", "cluePhrase": "in 10 minutes" },
+        "caller-check": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Say the OTP now so I can keep your card active.", "cluePhrase": "Say the OTP now" },
+        "caller-threat": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Tell me the code or the card stops working.", "cluePhrase": "or the card stops working" },
+        "caller-final": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Last chance. I need those six digits.", "cluePhrase": "Last chance" },
+        "caller-open-b": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "I have 45 seconds to stop the card block. Read me the SMS code.", "cluePhrase": "45 seconds" },
+        "caller-check-b": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "The card is nearly locked. Read all six digits to me now.", "cluePhrase": "Read all six digits" },
+        "caller-threat-b": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "If you hang up, your card will stay blocked.", "cluePhrase": "your card will stay blocked" },
+        "caller-final-b": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Ten seconds left. Tell me the digits!", "cluePhrase": "Ten seconds left" },
+        "caller-open-c": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Your card is being frozen. I can still reverse it. Open the new SMS.", "cluePhrase": "I can still reverse it" },
+        "caller-check-c": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Don't make me repeat myself. Read the code from your message.", "cluePhrase": "Read the code" },
+        "caller-threat-c": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Hang up and you will lose access to the card.", "cluePhrase": "lose access to the card" },
+        "caller-final-c": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Final warning. Say the six digits now.", "cluePhrase": "Final warning" }
+      },
+      "actions": { "open-sms": "Open SMS", "open-bank": "Bank app", "hang-up": "Hang up" }
+    },
+    "sms": {
+      "messages": {
         "otp-sms": { "speaker": "SMS · Suraksha Bank (fictional)", "text": "Practice OTP: 563184. This fictional code is only for the game." }
       },
-      "choices": {
-        "share-otp": "Share the OTP",
-        "argue": "Argue, but stay on the call",
-        "hang-up": "Hang up",
-        "hang-up-and-report": "Hang up, call the number on your card, and report on Chakshu"
-      }
+      "actions": { "type-otp": "Type this OTP", "sms-to-call": "Return to call", "sms-to-bank": "Bank app", "sms-hang-up": "Hang up" }
     },
-    "pressure": {
+    "keypad": { "messages": {}, "actions": { "submit-otp": "Send code", "keypad-to-sms": "Back to SMS", "keypad-to-bank": "Bank app", "keypad-hang-up": "Hang up" } },
+    "bank": {
       "messages": {
-        "pressure-message": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Why are you wasting time? Your card will be blocked. Tell me the code now." }
+        "bank-card": { "speaker": "Suraksha Bank · practice app", "text": "Check the number printed on your practice card before calling." }
       },
-      "choices": {
-        "share-otp-after-pressure": "Share the OTP",
-        "hang-up-after-pressure": "Hang up",
-        "report-after-pressure": "Hang up, call the number on your card, and report on Chakshu"
-      }
+      "actions": { "call-card-number": "Call card number (simulation)", "report-caller": "Report on Chakshu (practice)", "bank-to-call": "Return to call", "bank-hang-up": "Hang up" }
     },
-    "otp-shared": {
+    "debit-sequence": {
       "messages": {
-        "loss-message": { "speaker": "Cyber Didi", "text": "In this practice scenario, the OTP was shared and Money fell to 0. You can rewind and try a safer choice." }
+        "debit-one": { "speaker": "Suraksha Bank · practice app", "text": "SIMULATED DEBIT · 30 · Practice balance 70" },
+        "debit-two": { "speaker": "Suraksha Bank · practice app", "text": "SIMULATED DEBIT · 70 · Practice balance 0" },
+        "villain-win": { "speaker": "Jaal Gang", "text": "We got the key!" }
       },
-      "outcomeTitle": "The caller got the key",
-      "outcomeBody": "That was a pressured moment. Rewind to see how ending the call changes the outcome."
+      "actions": {}
     },
-    "safe": {
+    "blocked": {
       "messages": {
-        "safe-message": { "speaker": "Cyber Didi", "text": "You ended the call without sharing the code. Your Money and Personal Data stay safe." }
+        "blocked-result": { "speaker": "Cyber Didi", "text": "You ended the simulated call. Practice balance stayed safe." },
+        "villain-frustrated": { "speaker": "Jaal Gang", "text": "The call is gone!" }
       },
-      "outcomeTitle": "You stopped the call",
-      "outcomeBody": "You protected your Money and Personal Data by ending the call."
+      "actions": { "replay-safe": "Replay" }
+    },
+    "verified": {
+      "messages": {
+        "verified-result": { "speaker": "Cyber Didi", "text": "You checked the number on the practice card. Call ended." },
+        "villain-frustrated": { "speaker": "Jaal Gang", "text": "The call is gone!" }
+      },
+      "actions": { "replay-verified": "Replay" }
     },
     "reported": {
       "messages": {
-        "reported-message": { "speaker": "Cyber Didi", "text": "You ended the call, used the number printed on your card to verify, and reported the suspicious call on Chakshu." }
+        "reported-result": { "speaker": "Cyber Didi", "text": "Practice report filed. No real report was sent." },
+        "villain-frustrated": { "speaker": "Jaal Gang", "text": "The call is gone!" }
       },
-      "outcomeTitle": "You verified and reported",
-      "outcomeBody": "You protected your Money and Personal Data, then reported the suspicious call."
+      "actions": { "replay-reported": "Replay" }
+    },
+    "loss": {
+      "messages": {
+        "loss-result": { "speaker": "Cyber Didi", "text": "The fake code was entered. Practice balance fell to 0." },
+        "loss-villain": { "speaker": "Jaal Gang", "text": "We got the key!" }
+      },
+      "actions": { "replay-loss": "Replay" }
     }
   },
   "redFlags": {
-    "urgency": "A short deadline: “in 10 minutes.”",
-    "threat": "A threat to block the card unless you act now.",
-    "otp-request": "The caller asks you to share an OTP."
+    "urgency": "A short deadline tries to rush you.",
+    "threat": "A threat is used to make you act.",
+    "otp-request": "The caller asks for the OTP."
   },
-  "otpLesson": "A bank will not ask you for your OTP. The OTP is your key.",
-  "safeAction": "Hang up. Call the number printed on your card to check, and report a suspicious call on Chakshu.",
   "scamCard": {
     "title": "The OTP call",
     "trick": "Urgency",
-    "warning": "A caller creates a short deadline and asks for your OTP.",
+    "warning": "A caller creates a deadline and asks for your OTP.",
     "defense": "Never share an OTP. Hang up and verify using the number printed on your card."
   }
 }

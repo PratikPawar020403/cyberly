@@ -1,6 +1,6 @@
 import levelMap from "../content/level-map.json";
 import { uiCopy, type Language } from "./content/ui-copy";
-import { choose, currentScene, loadLevel, rewind, starsFor, startSession, type Channel, type LevelSession } from "./level-engine";
+import { advanceSession, backspace, callElapsedSeconds, currentScene, loadLevel, performAction, sceneMessages, spotClue, startSession, starsFor, type Channel, type LevelSession, type LocalizedMessage, type MessageReference } from "./level-engine";
 import "./style.css";
 
 type Hero = "sharma" | "sunita";
@@ -18,6 +18,9 @@ let notice = "";
 let activeSession: LevelSession | null = null;
 let levelError = "";
 let lastRequestedLevel = 1;
+let gameTicker: number | null = null;
+let soundMuted = false;
+let scamCardOpen = false;
 
 if (!app) throw new Error("App root #app was not found.");
 const root: HTMLDivElement = app;
@@ -165,98 +168,140 @@ function renderLevelError(copy: Copy): string {
 
 function renderLevel(session: LevelSession, copy: Copy): string {
   const { definition, text } = session.pack;
-  const scene = currentScene(session);
-  const sceneText = text.scenes[scene.id];
-  const isEnding = Boolean(scene.ending);
-  const outcome = scene.ending ? text.outcomes[scene.id] : null;
-  const earnedStars = isEnding ? starsFor(session) : 0;
+  const now = Date.now();
+  const callIsLive = session.callStartedAt !== null && session.callStoppedAt === null;
+  const secondsLeft = callIsLive ? Math.max(0, definition.callDurationSeconds - callElapsedSeconds(session, now)) : definition.callDurationSeconds;
+  const progress = callIsLive ? Math.max(0, (secondsLeft / definition.callDurationSeconds) * 100) : 100;
   const channels: Record<Channel, string> = {
-    call: copy.channelCall,
-    sms: copy.channelSms,
-    chat: copy.channelChat,
-    app: copy.channelApp,
-    email: copy.channelEmail
+    call: copy.channelCall, sms: copy.channelSms, chat: copy.channelChat, app: copy.channelApp, email: copy.channelEmail
   };
-
   return `
     <main class="page-shell game-screen">
-      <header class="topbar">
+      <header class="topbar game-topbar">
         <span class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>${copy.brand}</span></span>
-        <button class="quiet-button" data-action="back-to-map">${copy.backToMap}</button>
+        <div class="game-top-actions">
+          <button class="sound-toggle" data-action="sound-toggle" aria-label="${soundMuted ? copy.unmuteSound : copy.muteSound}" aria-pressed="${soundMuted}">${soundMuted ? "🔇" : "🔊"}</button>
+          <button class="quiet-button" data-action="back-to-map">${copy.backToMap}</button>
+        </div>
       </header>
       <section class="game-heading">
         <div><p class="eyebrow">${copy.chapterLevel} · ${escapeHtml(definition.trickType)}</p><h1>${escapeHtml(text.title)}</h1></div>
-        <span class="practice-badge">PRACTICE</span>
+        <span class="practice-badge">${copy.simulation}</span>
       </section>
-      <section class="meter-section" aria-labelledby="meter-heading">
-        <h2 id="meter-heading">${copy.metersHeading}</h2>
-        <div class="meter-grid">
-          ${meterCard(copy.money, session.meters.money, "money")}
-          ${meterCard(copy.personalData, session.meters.data, "data")}
-          ${meterCard(copy.peaceOfMind, session.meters.peace, "peace")}
-        </div>
+      <section class="play-hud" aria-label="${copy.score}">
+        <div class="score-chip"><span>${copy.score}</span><strong id="score-value">${session.score}</strong></div>
+        ${callIsLive ? `<div class="timer-chip" role="timer" aria-label="${copy.timeLeft}"><span>${copy.timeLeft}</span><strong id="time-left">${secondsLeft}</strong><span class="timer-unit">s</span><div class="timer-track" aria-hidden="true"><span id="timer-fill" style="width:${progress}%"></span></div></div>` : ""}
       </section>
-      <div class="game-layout">
-        <section class="phone-frame" aria-label="${copy.practicePhone}">
-          <div class="phone-speaker" aria-hidden="true"></div>
-          <div class="phone-status"><span>9:41</span><span aria-hidden="true">● ● ▰</span></div>
-          <div class="phone-appbar"><strong>${copy.practicePhone}</strong><span class="simulation-pill">SIMULATED</span></div>
-          <p class="simulated-caption">${copy.simulatedOnly}</p>
-          <div class="phone-caller"><span>${copy.channelCall}</span><strong>${escapeHtml(text.callerNumber)}</strong></div>
-          <div class="message-list" aria-live="polite">
-            ${scene.messages.map((message) => renderMessage(message, sceneText.messages[message.id], channels[message.channel ?? scene.channel])).join("")}
-          </div>
-        </section>
-        <section class="decision-panel" aria-labelledby="decision-heading">
-          ${isEnding && outcome && scene.ending ? renderOutcome(scene.ending.kind, scene.ending.rewindAvailable, outcome.title, outcome.body, earnedStars, text.lesson, text.safeAction, copy) : renderChoices(scene.choices, sceneText.choices, copy)}
-        </section>
-      </div>
+      <section class="phone-frame game-phone" aria-label="${copy.practicePhone}">
+        <div class="phone-speaker" aria-hidden="true"></div>
+        <div class="phone-status"><span>9:41</span><span class="simulation-pill">${copy.simulation}</span></div>
+        <div class="phone-appbar"><strong>${copy.practicePhone}</strong><span class="phone-safety">${copy.reportPracticeOnly}</span></div>
+        <div class="phone-view" id="phone-view">${renderSceneBody(session, copy, channels, now)}</div>
+      </section>
+      <p class="practice-footer"><span aria-hidden="true">◈</span>${copy.simulatedOnly}</p>
     </main>`;
 }
 
-function meterCard(label: string, value: number, meter: "money" | "data" | "peace"): string {
-  return `
-    <div class="meter-card meter-${meter}">
-      <div class="meter-label-row"><strong>${label}</strong><span>${value} / 100</span></div>
-      <div class="meter-track" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><span style="width:${value}%"></span></div>
-    </div>`;
-}
-
-function renderMessage(message: { id: string; channel?: Channel }, text: { speaker: string; text: string }, channelLabel: string): string {
-  const channelClass = message.channel ?? "call";
-  return `
-    <article class="sim-message message-${channelClass}">
-      <div class="message-meta"><span>${escapeHtml(channelLabel)}</span><span>${escapeHtml(text.speaker)}</span></div>
-      <p>${escapeHtml(text.text)}</p>
-    </article>`;
-}
-
-function renderChoices(choices: Array<{ id: string }>, labels: Record<string, string>, copy: Copy): string {
-  return `
-    <h2 id="decision-heading">${copy.choicePrompt}</h2>
-    <div class="choice-list">
-      ${choices.map((choice, index) => `
-        <button class="scenario-choice" data-action="level-choice" data-choice="${escapeHtml(choice.id)}">
-          <span class="choice-index">${index + 1}</span><span>${escapeHtml(labels[choice.id])}</span><span class="choice-arrow" aria-hidden="true">→</span>
-        </button>`).join("")}
-    </div>`;
-}
-
-function renderOutcome(kind: string, rewindAvailable: boolean, title: string, body: string, earnedStars: number, lesson: string, safeAction: string, copy: Copy): string {
-  const stars = [1, 2, 3].map((star) => star <= earnedStars ? "★" : "☆").join(" ");
-  return `
-    <section class="outcome-card outcome-${escapeHtml(kind)}" aria-live="polite">
-      <p class="outcome-kicker">${copy.starsEarned} · ${earnedStars} / 3</p>
-      <div class="star-row" aria-label="${earnedStars} of 3 ${copy.star}${earnedStars === 1 ? "" : "s"}">${stars}</div>
-      <h2 id="decision-heading">${escapeHtml(title)}</h2>
-      <p class="outcome-body">${escapeHtml(body)}</p>
-      <div class="lesson-box"><h3>${copy.lessonHeading}</h3><p>${escapeHtml(lesson)}</p></div>
-      <div class="safe-action-box"><h3>${copy.safeActionHeading}</h3><p>${escapeHtml(safeAction)}</p></div>
-      <div class="result-actions">
-        ${rewindAvailable ? `<button class="primary-button" data-action="rewind">${copy.rewind}</button>` : `<button class="primary-button" data-action="retry-level" data-level="1">${copy.replay}</button>`}
-        <button class="quiet-button" data-action="back-to-map">${copy.backToMap}</button>
-      </div>
+function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Channel, string>, now: number): string {
+  const { text } = session.pack;
+  const scene = currentScene(session);
+  const sceneText = text.scenes[scene.id];
+  const messages = sceneMessages(session, now);
+  const actionButtons = renderSceneActions(scene.actions, sceneText.actions);
+  const messageFeed = renderMessages(messages, sceneText.messages, channels, session, copy);
+  if (scene.view === "ringing") {
+    const caller = sceneText.messages[scene.messages[0]?.id];
+    return `<section class="ringing-screen" aria-labelledby="phone-scene-title">
+      <div class="ring-orbit" aria-hidden="true"><span>☎</span></div>
+      <p class="phone-eyebrow">${copy.simulation}</p><h2 id="phone-scene-title">${escapeHtml(caller?.speaker ?? copy.channelCall)}</h2>
+      <p class="caller-number">${escapeHtml(text.callerNumber)}</p><p class="ring-caption">${escapeHtml(caller?.text ?? "")}</p>
+      <div class="ring-actions">${actionButtons}</div>
     </section>`;
+  }
+  if (scene.view === "call") {
+    return `<section class="active-call-screen" aria-labelledby="phone-scene-title">
+      <div class="call-person"><span class="caller-avatar" aria-hidden="true">?</span><div><h2 id="phone-scene-title">${escapeHtml(text.callerNumber)}</h2><p>${copy.channelCall} · ${copy.simulation}</p></div></div>
+      <div class="message-list call-feed" id="call-feed" aria-live="polite">${messageFeed || `<p class="call-waiting">…</p>`}</div>
+      <div class="call-actions">${actionButtons}</div>
+    </section>`;
+  }
+  if (scene.view === "sms") {
+    return `<section class="sms-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon sms-icon">SMS</span><div><p>${copy.channelSms}</p><h2 id="phone-scene-title">${escapeHtml(text.bankName)} · ${copy.simulation}</h2></div></div>
+      <div class="message-list sms-feed">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
+  }
+  if (scene.view === "keypad") {
+    const digits = session.enteredOtp.split("").map(() => "●").join(" ");
+    return `<section class="keypad-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon keypad-icon">#</span><div><p>${copy.channelApp}</p><h2 id="phone-scene-title">${copy.otpPrompt}</h2></div></div>
+      <div class="otp-display" aria-label="${session.enteredOtp.length} of 6 digits entered">${digits || "_ _ _ _ _ _"}</div>
+      ${session.otpError ? `<p class="otp-error" role="status">${copy.wrongOtp}</p>` : ""}
+      <div class="number-pad" aria-label="Practice keypad">${Array.from({ length: 9 }, (_, index) => `<button data-action="keypad-digit" data-digit="${index + 1}" aria-label="${index + 1}">${index + 1}</button>`).join("")}<span></span><button data-action="keypad-digit" data-digit="0" aria-label="0">0</button><button data-action="keypad-backspace" aria-label="${copy.eraseDigit}">⌫</button></div>
+      <div class="keypad-submit">${renderSceneActions(scene.actions.filter((action) => action.kind === "submit-otp"), sceneText.actions)}</div>
+      <div class="phone-action-list">${renderSceneActions(scene.actions.filter((action) => action.kind !== "submit-otp"), sceneText.actions)}</div>
+    </section>`;
+  }
+  if (scene.view === "bank") {
+    return `<section class="bank-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h2 id="phone-scene-title">${escapeHtml(text.bankName)}</h2></div></div>
+      <article class="practice-account"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.pack.text.startingBalance}</strong><small>${copy.simulation} · fictional account</small></article>
+      <article class="practice-card"><span>${escapeHtml(text.scenes.bank.messages["bank-card"].speaker)}</span><p>${escapeHtml(text.scenes.bank.messages["bank-card"].text)}</p><strong>${copy.cardNumber}: ${escapeHtml(text.cardNumber)}</strong></article>
+      <div class="phone-action-list">${actionButtons}</div>
+    </section>`;
+  }
+  if (scene.view === "debit-sequence") {
+    return `<section class="debit-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h2 id="phone-scene-title">${escapeHtml(text.bankName)} · ${copy.simulation}</h2></div></div>
+      <article class="balance-drop"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.sequenceBalance}</strong><div class="balance-track"><span style="width:${session.sequenceBalance}%"></span></div></article>
+      <div class="message-list sequence-feed" id="sequence-feed" aria-live="polite">${messageFeed}</div>
+    </section>`;
+  }
+  return renderOutcomeBody(session, copy, messageFeed);
+}
+
+function renderSceneActions(actions: Array<{ id: string; kind: string }>, labels: Record<string, string>): string {
+  return actions.map((action) => {
+    const kindClass = action.kind === "hang-up" || action.kind === "decline-call" ? " action-danger" : action.kind === "accept-call" ? " action-accept" : "";
+    return `<button class="device-action${kindClass}" data-action="game-action" data-action-id="${escapeHtml(action.id)}">${escapeHtml(labels[action.id])}</button>`;
+  }).join("");
+}
+
+function renderMessages(messages: MessageReference[], localized: Record<string, LocalizedMessage>, channels: Record<Channel, string>, session: LevelSession, copy: Copy): string {
+  return messages.map((message) => {
+    const messageText = localized[message.id];
+    const channel = message.channel ?? "call";
+    const body = message.flagKey && messageText.cluePhrase
+      ? renderCluePhrase(messageText.text, messageText.cluePhrase, message.flagKey, session, copy)
+      : escapeHtml(messageText.text);
+    return `<article class="sim-message message-${channel}"><div class="message-meta"><span>${escapeHtml(channels[channel])}</span><span>${escapeHtml(messageText.speaker)}</span></div><p>${body}</p></article>`;
+  }).join("");
+}
+
+function renderCluePhrase(messageText: string, phrase: string, flagKey: string, session: LevelSession, copy: Copy): string {
+  const index = messageText.indexOf(phrase);
+  if (index < 0) return escapeHtml(messageText);
+  const start = escapeHtml(messageText.slice(0, index));
+  const token = escapeHtml(phrase);
+  const end = escapeHtml(messageText.slice(index + phrase.length));
+  if (session.foundClues.includes(flagKey)) return `${start}<span class="clue-found" aria-label="${copy.clueFound}">${token} ✓</span>${end}`;
+  return `${start}<button class="clue-token" data-action="spot-clue" data-flag="${escapeHtml(flagKey)}" aria-label="${copy.spotClue}: ${token}">${token}</button>${end}`;
+}
+
+function renderOutcomeBody(session: LevelSession, copy: Copy, messageFeed: string): string {
+  const { text } = session.pack;
+  const scene = currentScene(session);
+  const starsEarned = starsFor(session);
+  const stars = [1, 2, 3].map((star) => star <= starsEarned ? "★" : "☆").join(" ");
+  const sceneText = text.scenes[scene.id];
+  const actionButtons = renderSceneActions(scene.actions, sceneText.actions);
+  return `<section class="outcome-screen outcome-${escapeHtml(scene.ending?.kind ?? "safe")}" aria-live="polite">
+    <div class="outcome-burst" aria-hidden="true">✦</div><p class="phone-eyebrow">${copy.resultScore}</p>
+    <strong class="final-score">${session.score}</strong>
+    <div class="outcome-stars" aria-label="${starsEarned} ${copy.star}">${stars}</div>
+    <div class="outcome-lines">${messageFeed}</div>
+    <button class="scam-flip${scamCardOpen ? " is-open" : ""}" data-action="flip-card" aria-label="${copy.flipCard}" aria-pressed="${scamCardOpen}">
+      <span class="scam-card-inner"><span class="scam-card-front"><small>${copy.scamCard}</small><strong>${escapeHtml(text.scamCard.title)}</strong><span class="card-front-mark">✦</span></span>
+      <span class="scam-card-back"><strong>${escapeHtml(text.scamCard.title)}</strong><span><b>${copy.trick}:</b> ${escapeHtml(text.scamCard.trick)}</span><span><b>${copy.warning}:</b> ${escapeHtml(text.scamCard.warning)}</span><span><b>${copy.defense}:</b> ${escapeHtml(text.scamCard.defense)}</span></span>
+    </span>
+    </button>
+    <div class="outcome-actions">${actionButtons}<button class="device-action" data-action="back-to-map">${copy.backToMap}</button></div>
+  </section>`;
 }
 
 function escapeHtml(value: string): string {
@@ -266,19 +311,106 @@ function escapeHtml(value: string): string {
 async function openLevel(levelId: number): Promise<void> {
   lastRequestedLevel = levelId;
   levelError = "";
+  stopGameTicker();
   activeSession = null;
+  scamCardOpen = false;
   currentScreen = "level-loading";
   render();
   try {
     const pack = await loadLevel(levelId, language);
     activeSession = startSession(pack);
     currentScreen = "level";
+    startGameTicker();
   } catch (error) {
     levelError = error instanceof Error ? error.message : "Unknown level error.";
     currentScreen = "level-error";
   }
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function stopGameTicker(): void {
+  if (gameTicker !== null) window.clearInterval(gameTicker);
+  gameTicker = null;
+}
+
+function startGameTicker(): void {
+  stopGameTicker();
+  gameTicker = window.setInterval(() => {
+    if (!activeSession || currentScreen !== "level") { stopGameTicker(); return; }
+    const previousSceneId = activeSession.sceneId;
+    activeSession = advanceSession(activeSession);
+    if (previousSceneId !== activeSession.sceneId) {
+      scamCardOpen = Boolean(currentScene(activeSession).ending);
+      render();
+      return;
+    }
+    syncTimedPhone();
+  }, 250);
+}
+
+function syncTimedPhone(): void {
+  if (!activeSession) return;
+  const scene = currentScene(activeSession);
+  const now = Date.now();
+  if (activeSession.callStartedAt !== null && activeSession.callStoppedAt === null) {
+    const remaining = Math.max(0, activeSession.pack.definition.callDurationSeconds - callElapsedSeconds(activeSession, now));
+    const timeValue = root.querySelector<HTMLElement>("#time-left");
+    const timerFill = root.querySelector<HTMLElement>("#timer-fill");
+    if (timeValue) timeValue.textContent = String(remaining);
+    if (timerFill) timerFill.style.width = `${(remaining / activeSession.pack.definition.callDurationSeconds) * 100}%`;
+  }
+  if (scene.view === "call") {
+    const feed = root.querySelector<HTMLElement>("#call-feed");
+    if (feed) {
+      const messages = sceneMessages(activeSession, now);
+      const key = messages.map((message) => message.id).join("|");
+      if (feed.dataset.messageKey !== key) {
+        feed.innerHTML = renderMessages(messages, activeSession.pack.text.scenes[scene.id].messages, {
+          call: uiCopy[language].channelCall, sms: uiCopy[language].channelSms, chat: uiCopy[language].channelChat,
+          app: uiCopy[language].channelApp, email: uiCopy[language].channelEmail
+        }, activeSession, uiCopy[language] as Copy);
+        feed.dataset.messageKey = key;
+      }
+    }
+  }
+  if (scene.view === "debit-sequence") {
+    const balanceNodes = root.querySelectorAll<HTMLElement>(".practice-balance-value");
+    balanceNodes.forEach((node) => { node.textContent = String(activeSession?.sequenceBalance ?? 0); });
+    const balanceTrack = root.querySelector<HTMLElement>(".balance-track span");
+    if (balanceTrack) balanceTrack.style.width = `${activeSession.sequenceBalance}%`;
+    const feed = root.querySelector<HTMLElement>("#sequence-feed");
+    if (feed) {
+      const messages = sceneMessages(activeSession, now);
+      const key = messages.map((message) => message.id).join("|");
+      if (feed.dataset.messageKey !== key) {
+        feed.innerHTML = renderMessages(messages, activeSession.pack.text.scenes[scene.id].messages, {
+          call: uiCopy[language].channelCall, sms: uiCopy[language].channelSms, chat: uiCopy[language].channelChat,
+          app: uiCopy[language].channelApp, email: uiCopy[language].channelEmail
+        }, activeSession, uiCopy[language] as Copy);
+        feed.dataset.messageKey = key;
+      }
+    }
+  }
+}
+
+function playCallFeedback(): void {
+  if (soundMuted) return;
+  try {
+    const audio = new window.AudioContext();
+    const volume = audio.createGain();
+    volume.gain.value = 0.035;
+    volume.connect(audio.destination);
+    const tone = audio.createOscillator();
+    tone.type = "sine";
+    tone.frequency.setValueAtTime(640, audio.currentTime);
+    tone.frequency.setValueAtTime(480, audio.currentTime + 0.13);
+    tone.connect(volume);
+    tone.start();
+    tone.stop(audio.currentTime + 0.28);
+    window.setTimeout(() => { void audio.close(); }, 400);
+  } catch { /* Sound may be unavailable on a device; the game remains playable. */ }
+  if ("vibrate" in navigator) navigator.vibrate([100, 45, 100]);
 }
 
 function bindEvents(): void {
@@ -301,29 +433,45 @@ function bindEvents(): void {
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "change-hero" || action === "home") {
+        stopGameTicker();
+        activeSession = null;
         notice = "";
         currentScreen = "home";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "level" || action === "retry-level") {
         void openLevel(Number(button.dataset.level));
-      } else if (action === "level-choice" && activeSession) {
-        try {
-          activeSession = choose(activeSession, button.dataset.choice ?? "");
-          currentScreen = "level";
-          render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } catch (error) {
-          levelError = error instanceof Error ? error.message : "Could not apply that choice.";
-          currentScreen = "level-error";
-          render();
-        }
-      } else if (action === "rewind" && activeSession) {
-        activeSession = rewind(activeSession);
+      } else if (action === "game-action" && activeSession) {
+        const scene = currentScene(activeSession);
+        const selectedAction = scene.actions.find((item) => item.id === button.dataset.actionId);
+        if (selectedAction && (selectedAction.kind === "accept-call" || selectedAction.kind === "decline-call")) playCallFeedback();
+        const wasEnding = Boolean(scene.ending);
+        activeSession = performAction(activeSession, button.dataset.actionId ?? "");
+        if (wasEnding) scamCardOpen = false;
+        else scamCardOpen = Boolean(currentScene(activeSession).ending);
         currentScreen = "level";
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        startGameTicker();
+      } else if (action === "keypad-digit" && activeSession) {
+        const digit = button.dataset.digit;
+        if (digit) {
+          activeSession = { ...activeSession, enteredOtp: activeSession.enteredOtp.length < 6 ? `${activeSession.enteredOtp}${digit}` : activeSession.enteredOtp, otpError: false };
+          render();
+        }
+      } else if (action === "keypad-backspace" && activeSession) {
+        activeSession = backspace(activeSession);
+        render();
+      } else if (action === "spot-clue" && activeSession) {
+        activeSession = spotClue(activeSession, button.dataset.flag ?? "");
+        render();
+      } else if (action === "flip-card") {
+        scamCardOpen = !scamCardOpen;
+        render();
+      } else if (action === "sound-toggle") {
+        soundMuted = !soundMuted;
+        render();
       } else if (action === "back-to-map") {
+        stopGameTicker();
         activeSession = null;
         currentScreen = "map";
         render();

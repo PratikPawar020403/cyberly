@@ -3,6 +3,8 @@ import type { Language } from "./content/ui-copy";
 export type Channel = "sms" | "chat" | "call" | "app" | "email";
 export type MeterName = "money" | "data" | "peace";
 export type Meters = Record<MeterName, number>;
+export type SceneView = "ringing" | "call" | "sms" | "keypad" | "bank" | "debit-sequence" | "outcome";
+export type ActionKind = "accept-call" | "decline-call" | "navigate" | "hang-up" | "call-card" | "report" | "submit-otp";
 export type StarRequirement = "survived" | "moneySafe" | "dataSafe" | "reported";
 
 export interface MessageReference {
@@ -10,26 +12,34 @@ export interface MessageReference {
   channel?: Channel;
   speakerKey: string;
   textKey: string;
+  flagKey?: string;
 }
 
-export interface LevelChoice {
+export interface SceneAction {
   id: string;
   labelKey: string;
-  effects: Meters;
-  nextSceneId: string;
-  actions?: string[];
+  kind: ActionKind;
+  nextSceneId?: string;
+  score?: number;
+  qualifiers?: string[];
 }
 
 export interface LevelScene {
   id: string;
+  view: SceneView;
   channel: Channel;
   messages: MessageReference[];
-  choices: LevelChoice[];
-  ending?: {
-    kind: string;
-    qualifiers: string[];
-    rewindAvailable: boolean;
+  actions: SceneAction[];
+  timelineVariants?: Array<{
+    id: string;
+    events: Array<{ atSecond: number; messageId: string }>;
+  }>;
+  sequence?: {
+    durationMs: number;
+    events: Array<{ afterMs: number; messageId: string; balance?: number }>;
   };
+  completeNextSceneId?: string;
+  ending?: { kind: string; qualifiers: string[]; rewindAvailable: boolean };
 }
 
 export interface LevelDefinition {
@@ -38,111 +48,93 @@ export interface LevelDefinition {
   titleKey: string;
   trickType: string;
   startSceneId: string;
+  callDurationSeconds: number;
+  clueBonus: number;
   initialMeters: Meters;
   scenes: LevelScene[];
   redFlagKeys: string[];
-  lessonKey: string;
-  safeActionKey: string;
   starRules: Array<{ stars: number; requires: StarRequirement[] }>;
-  scamCard: {
-    titleKey: string;
-    trickKey: string;
-    warningKey: string;
-    defenseKey: string;
-  };
+  scamCard: { titleKey: string; trickKey: string; warningKey: string; defenseKey: string };
 }
 
-export interface LocalizedMessage {
-  speaker: string;
-  text: string;
-}
-
+export interface LocalizedMessage { speaker: string; text: string; cluePhrase?: string }
 export interface LevelText {
   title: string;
+  bankName: string;
   callerNumber: string;
-  scenes: Record<string, {
-    messages: Record<string, LocalizedMessage>;
-    choices: Record<string, string>;
-  }>;
-  outcomes: Record<string, { title: string; body: string }>;
+  cardNumber: string;
+  fakeOtp: string;
+  startingBalance: number;
+  scenes: Record<string, { messages: Record<string, LocalizedMessage>; actions: Record<string, string> }>;
   redFlags: Record<string, string>;
-  lesson: string;
-  safeAction: string;
   scamCard: { title: string; trick: string; warning: string; defense: string };
 }
-
-export interface LevelPack {
-  definition: LevelDefinition;
-  text: LevelText;
-}
-
+export interface LevelPack { definition: LevelDefinition; text: LevelText }
 export interface LevelSession {
   pack: LevelPack;
   sceneId: string;
   meters: Meters;
+  score: number;
   actions: string[];
+  qualifiers: string[];
+  foundClues: string[];
   attempt: number;
+  variantIndex: number;
+  callStartedAt: number | null;
+  callStoppedAt: number | null;
+  sceneEnteredAt: number;
+  enteredOtp: string;
+  otpError: boolean;
+  sequenceBalance: number;
 }
 
 const channels = new Set<Channel>(["sms", "chat", "call", "app", "email"]);
+const views = new Set<SceneView>(["ringing", "call", "sms", "keypad", "bank", "debit-sequence", "outcome"]);
+const actionKinds = new Set<ActionKind>(["accept-call", "decline-call", "navigate", "hang-up", "call-card", "report", "submit-otp"]);
 const requirements = new Set<StarRequirement>(["survived", "moneySafe", "dataSafe", "reported"]);
 const meterNames: MeterName[] = ["money", "data", "peace"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-
-function fail(file: string, location: string, detail: string): never {
-  throw new Error(`${file}: ${location} ${detail}`);
-}
-
+function fail(file: string, location: string, detail: string): never { throw new Error(`${file}: ${location} ${detail}`); }
 function record(value: unknown, file: string, location: string): Record<string, unknown> {
   if (!isRecord(value)) fail(file, location, "must be an object.");
   return value;
 }
-
 function array(value: unknown, file: string, location: string): unknown[] {
   if (!Array.isArray(value)) fail(file, location, "must be an array.");
   return value;
 }
-
 function string(value: unknown, file: string, location: string): string {
   if (typeof value !== "string" || value.trim() === "") fail(file, location, "must be a non-empty string.");
   return value;
 }
-
-function number(value: unknown, file: string, location: string): number {
+function finite(value: unknown, file: string, location: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) fail(file, location, "must be a finite number.");
   return value;
 }
 
 async function readJson(path: string): Promise<unknown> {
   let response: Response;
-  try {
-    response = await fetch(path);
-  } catch {
-    throw new Error(`Could not request ${path}. Check that the game server is running.`);
-  }
+  try { response = await fetch(path); }
+  catch { throw new Error(`Could not request ${path}. Check that the game server is running.`); }
   if (!response.ok) throw new Error(`${path} could not be loaded (HTTP ${response.status}).`);
-  try {
-    return await response.json() as unknown;
-  } catch {
-    throw new Error(`${path} is not valid JSON. Check for a missing comma or quote.`);
-  }
+  try { return await response.json() as unknown; }
+  catch { throw new Error(`${path} is not valid JSON. Check for a missing comma or quote.`); }
 }
 
 function validateDefinition(value: unknown, expectedId: number, file: string): LevelDefinition {
   const root = record(value, file, "level");
-  const id = number(root.id, file, "id");
+  const id = finite(root.id, file, "id");
   if (id !== expectedId || !Number.isInteger(id)) fail(file, "id", `must be the integer ${expectedId}.`);
-  string(root.chapter, file, "chapter");
-  string(root.titleKey, file, "titleKey");
-  string(root.trickType, file, "trickType");
+  string(root.chapter, file, "chapter"); string(root.titleKey, file, "titleKey"); string(root.trickType, file, "trickType");
   const startSceneId = string(root.startSceneId, file, "startSceneId");
+  for (const name of ["callDurationSeconds", "clueBonus"]) finite(root[name], file, name);
   const meterRecord = record(root.initialMeters, file, "initialMeters");
   for (const meter of meterNames) {
-    const value = number(meterRecord[meter], file, `initialMeters.${meter}`);
-    if (value < 0 || value > 100) fail(file, `initialMeters.${meter}`, "must be between 0 and 100.");
+    const meterValue = finite(meterRecord[meter], file, `initialMeters.${meter}`);
+    if (meterValue < 0 || meterValue > 100) fail(file, `initialMeters.${meter}`, "must be between 0 and 100.");
   }
 
   const sceneValues = array(root.scenes, file, "scenes");
@@ -153,6 +145,8 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
     const sceneId = string(scene.id, file, `${scenePath}.id`);
     if (sceneIds.has(sceneId)) fail(file, `${scenePath}.id`, `duplicates scene "${sceneId}".`);
     sceneIds.add(sceneId);
+    const view = string(scene.view, file, `${scenePath}.view`);
+    if (!views.has(view as SceneView)) fail(file, `${scenePath}.view`, "is not a supported simulated phone screen.");
     const channel = string(scene.channel, file, `${scenePath}.channel`);
     if (!channels.has(channel as Channel)) fail(file, `${scenePath}.channel`, "must be sms, chat, call, app, or email.");
 
@@ -160,68 +154,76 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
     for (let messageIndex = 0; messageIndex < messageValues.length; messageIndex += 1) {
       const messagePath = `${scenePath}.messages[${messageIndex}]`;
       const message = record(messageValues[messageIndex], file, messagePath);
-      string(message.id, file, `${messagePath}.id`);
-      string(message.speakerKey, file, `${messagePath}.speakerKey`);
-      string(message.textKey, file, `${messagePath}.textKey`);
-      if (message.channel !== undefined && !channels.has(string(message.channel, file, `${messagePath}.channel`) as Channel)) {
-        fail(file, `${messagePath}.channel`, "must be sms, chat, call, app, or email.");
-      }
+      string(message.id, file, `${messagePath}.id`); string(message.speakerKey, file, `${messagePath}.speakerKey`); string(message.textKey, file, `${messagePath}.textKey`);
+      if (message.flagKey !== undefined) string(message.flagKey, file, `${messagePath}.flagKey`);
     }
 
-    const choiceValues = array(scene.choices, file, `${scenePath}.choices`);
-    const choiceIds = new Set<string>();
-    for (let choiceIndex = 0; choiceIndex < choiceValues.length; choiceIndex += 1) {
-      const choicePath = `${scenePath}.choices[${choiceIndex}]`;
-      const choice = record(choiceValues[choiceIndex], file, choicePath);
-      const choiceId = string(choice.id, file, `${choicePath}.id`);
-      if (choiceIds.has(choiceId)) fail(file, `${choicePath}.id`, `duplicates choice "${choiceId}" in this scene.`);
-      choiceIds.add(choiceId);
-      string(choice.labelKey, file, `${choicePath}.labelKey`);
-      string(choice.nextSceneId, file, `${choicePath}.nextSceneId`);
-      const effects = record(choice.effects, file, `${choicePath}.effects`);
-      for (const meter of meterNames) number(effects[meter], file, `${choicePath}.effects.${meter}`);
-      if (choice.actions !== undefined) {
-        array(choice.actions, file, `${choicePath}.actions`).forEach((action, actionIndex) => string(action, file, `${choicePath}.actions[${actionIndex}]`));
-      }
-    }
+    const actions = array(scene.actions, file, `${scenePath}.actions`);
+    const actionIds = new Set<string>();
+    actions.forEach((actionValue, actionIndex) => {
+      const actionPath = `${scenePath}.actions[${actionIndex}]`;
+      const action = record(actionValue, file, actionPath);
+      const actionId = string(action.id, file, `${actionPath}.id`);
+      if (actionIds.has(actionId)) fail(file, `${actionPath}.id`, `duplicates action "${actionId}".`);
+      actionIds.add(actionId);
+      string(action.labelKey, file, `${actionPath}.labelKey`);
+      const kind = string(action.kind, file, `${actionPath}.kind`);
+      if (!actionKinds.has(kind as ActionKind)) fail(file, `${actionPath}.kind`, "is not a supported phone action.");
+      if (action.nextSceneId !== undefined) string(action.nextSceneId, file, `${actionPath}.nextSceneId`);
+      if (action.score !== undefined) finite(action.score, file, `${actionPath}.score`);
+      if (action.qualifiers !== undefined) array(action.qualifiers, file, `${actionPath}.qualifiers`).forEach((item, index) => string(item, file, `${actionPath}.qualifiers[${index}]`));
+    });
 
+    if (scene.timelineVariants !== undefined) {
+      array(scene.timelineVariants, file, `${scenePath}.timelineVariants`).forEach((variantValue, variantIndex) => {
+        const variantPath = `${scenePath}.timelineVariants[${variantIndex}]`;
+        const variant = record(variantValue, file, variantPath);
+        string(variant.id, file, `${variantPath}.id`);
+        array(variant.events, file, `${variantPath}.events`).forEach((eventValue, eventIndex) => {
+          const eventPath = `${variantPath}.events[${eventIndex}]`;
+          const event = record(eventValue, file, eventPath);
+          finite(event.atSecond, file, `${eventPath}.atSecond`); string(event.messageId, file, `${eventPath}.messageId`);
+        });
+      });
+    }
+    if (scene.sequence !== undefined) {
+      const sequence = record(scene.sequence, file, `${scenePath}.sequence`);
+      finite(sequence.durationMs, file, `${scenePath}.sequence.durationMs`);
+      array(sequence.events, file, `${scenePath}.sequence.events`).forEach((eventValue, eventIndex) => {
+        const eventPath = `${scenePath}.sequence.events[${eventIndex}]`;
+        const event = record(eventValue, file, eventPath);
+        finite(event.afterMs, file, `${eventPath}.afterMs`); string(event.messageId, file, `${eventPath}.messageId`);
+        if (event.balance !== undefined) finite(event.balance, file, `${eventPath}.balance`);
+      });
+      string(scene.completeNextSceneId, file, `${scenePath}.completeNextSceneId`);
+    }
     if (scene.ending !== undefined) {
       const ending = record(scene.ending, file, `${scenePath}.ending`);
       string(ending.kind, file, `${scenePath}.ending.kind`);
       if (typeof ending.rewindAvailable !== "boolean") fail(file, `${scenePath}.ending.rewindAvailable`, "must be true or false.");
-      array(ending.qualifiers, file, `${scenePath}.ending.qualifiers`).forEach((qualifier, qualifierIndex) => {
-        string(qualifier, file, `${scenePath}.ending.qualifiers[${qualifierIndex}]`);
-      });
-      if (choiceValues.length > 0) fail(file, `${scenePath}.choices`, "must be empty on an ending scene.");
-    } else if (choiceValues.length === 0) {
-      fail(file, `${scenePath}.choices`, "needs at least one choice or an ending.");
+      array(ending.qualifiers, file, `${scenePath}.ending.qualifiers`).forEach((item, index) => string(item, file, `${scenePath}.ending.qualifiers[${index}]`));
     }
   }
-
-  if (sceneIds.size === 0) fail(file, "scenes", "must contain at least one scene.");
   if (!sceneIds.has(startSceneId)) fail(file, "startSceneId", `does not match a scene id: "${startSceneId}".`);
-  for (let sceneIndex = 0; sceneIndex < sceneValues.length; sceneIndex += 1) {
-    const scene = record(sceneValues[sceneIndex], file, `scenes[${sceneIndex}]`);
-    const choices = array(scene.choices, file, `scenes[${sceneIndex}].choices`);
-    for (let choiceIndex = 0; choiceIndex < choices.length; choiceIndex += 1) {
-      const choice = record(choices[choiceIndex], file, `scenes[${sceneIndex}].choices[${choiceIndex}]`);
-      const destination = string(choice.nextSceneId, file, `scenes[${sceneIndex}].choices[${choiceIndex}].nextSceneId`);
-      if (!sceneIds.has(destination)) fail(file, `scenes[${sceneIndex}].choices[${choiceIndex}].nextSceneId`, `does not match a scene id: "${destination}".`);
-    }
-  }
+  const destinations = sceneValues.flatMap((sceneValue) => {
+    const scene = record(sceneValue, file, "scene");
+    const actionTargets = array(scene.actions, file, "scene.actions").flatMap((actionValue) => {
+      const action = record(actionValue, file, "scene.action");
+      return action.nextSceneId === undefined ? [] : [string(action.nextSceneId, file, "scene.action.nextSceneId")];
+    });
+    return scene.completeNextSceneId === undefined ? actionTargets : [...actionTargets, string(scene.completeNextSceneId, file, "scene.completeNextSceneId")];
+  });
+  for (const destination of destinations) if (!sceneIds.has(destination)) fail(file, "scene transition", `does not match a scene id: "${destination}".`);
 
   array(root.redFlagKeys, file, "redFlagKeys").forEach((key, index) => string(key, file, `redFlagKeys[${index}]`));
-  string(root.lessonKey, file, "lessonKey");
-  string(root.safeActionKey, file, "safeActionKey");
-  const rules = array(root.starRules, file, "starRules");
-  rules.forEach((ruleValue, index) => {
+  array(root.starRules, file, "starRules").forEach((ruleValue, index) => {
     const rulePath = `starRules[${index}]`;
     const rule = record(ruleValue, file, rulePath);
-    const stars = number(rule.stars, file, `${rulePath}.stars`);
+    const stars = finite(rule.stars, file, `${rulePath}.stars`);
     if (!Number.isInteger(stars) || stars < 1 || stars > 3) fail(file, `${rulePath}.stars`, "must be 1, 2, or 3.");
-    array(rule.requires, file, `${rulePath}.requires`).forEach((requirement, requirementIndex) => {
-      const value = string(requirement, file, `${rulePath}.requires[${requirementIndex}]`);
-      if (!requirements.has(value as StarRequirement)) fail(file, `${rulePath}.requires[${requirementIndex}]`, "is not a supported star requirement.");
+    array(rule.requires, file, `${rulePath}.requires`).forEach((item, requirementIndex) => {
+      const requirement = string(item, file, `${rulePath}.requires[${requirementIndex}]`);
+      if (!requirements.has(requirement as StarRequirement)) fail(file, `${rulePath}.requires[${requirementIndex}]`, "is not a supported star requirement.");
     });
   });
   const scamCard = record(root.scamCard, file, "scamCard");
@@ -231,58 +233,48 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
 
 function validateText(value: unknown, definition: LevelDefinition, file: string): LevelText {
   const root = record(value, file, "text");
-  const title = string(root[definition.titleKey], file, definition.titleKey);
-  const callerNumber = string(root.callerNumber, file, "callerNumber");
-  const rawScenes = record(root.scenes, file, "scenes");
+  const scenesRaw = record(root.scenes, file, "scenes");
   const scenes: LevelText["scenes"] = {};
-  const outcomes: LevelText["outcomes"] = {};
-
   for (const scene of definition.scenes) {
-    const sceneText = record(rawScenes[scene.id], file, `scenes.${scene.id}`);
-    const rawMessages = record(sceneText.messages, file, `scenes.${scene.id}.messages`);
+    const sceneText = record(scenesRaw[scene.id], file, `scenes.${scene.id}`);
+    const messageValues = record(sceneText.messages, file, `scenes.${scene.id}.messages`);
+    const actionValues = record(sceneText.actions ?? {}, file, `scenes.${scene.id}.actions`);
     const messages: Record<string, LocalizedMessage> = {};
     for (const message of scene.messages) {
-      const messageText = record(rawMessages[message.id], file, `scenes.${scene.id}.messages.${message.id}`);
-      messages[message.id] = {
+      const messageText = record(messageValues[message.id], file, `scenes.${scene.id}.messages.${message.id}`);
+      const localized: LocalizedMessage = {
         speaker: string(messageText.speaker, file, `scenes.${scene.id}.messages.${message.id}.speaker`),
         text: string(messageText.text, file, `scenes.${scene.id}.messages.${message.id}.text`)
       };
+      if (message.flagKey) localized.cluePhrase = string(messageText.cluePhrase, file, `scenes.${scene.id}.messages.${message.id}.cluePhrase`);
+      messages[message.id] = localized;
     }
-
-    const choices: Record<string, string> = {};
-    if (scene.choices.length > 0) {
-      const rawChoices = record(sceneText.choices, file, `scenes.${scene.id}.choices`);
-      for (const choice of scene.choices) choices[choice.id] = string(rawChoices[choice.id], file, `scenes.${scene.id}.choices.${choice.id}`);
-    }
-    scenes[scene.id] = { messages, choices };
-
-    if (scene.ending) {
-      outcomes[scene.id] = {
-        title: string(sceneText.outcomeTitle, file, `scenes.${scene.id}.outcomeTitle`),
-        body: string(sceneText.outcomeBody, file, `scenes.${scene.id}.outcomeBody`)
-      };
-    }
+    const actions: Record<string, string> = {};
+    for (const action of scene.actions) actions[action.id] = string(actionValues[action.id], file, `scenes.${scene.id}.actions.${action.id}`);
+    scenes[scene.id] = { messages, actions };
   }
-
-  const rawFlags = record(root.redFlags, file, "redFlags");
+  const flags = record(root.redFlags, file, "redFlags");
   const redFlags: Record<string, string> = {};
-  for (const key of definition.redFlagKeys) redFlags[key] = string(rawFlags[key], file, `redFlags.${key}`);
-  const rawScamCard = record(root.scamCard, file, "scamCard");
-  return {
-    title,
-    callerNumber,
+  for (const key of definition.redFlagKeys) redFlags[key] = string(flags[key], file, `redFlags.${key}`);
+  const scamCardRaw = record(root.scamCard, file, "scamCard");
+  const text: LevelText = {
+    title: string(root[definition.titleKey], file, definition.titleKey),
+    bankName: string(root.bankName, file, "bankName"),
+    callerNumber: string(root.callerNumber, file, "callerNumber"),
+    cardNumber: string(root.cardNumber, file, "cardNumber"),
+    fakeOtp: string(root.fakeOtp, file, "fakeOtp"),
+    startingBalance: finite(root.startingBalance, file, "startingBalance"),
     scenes,
-    outcomes,
     redFlags,
-    lesson: string(root[definition.lessonKey], file, definition.lessonKey),
-    safeAction: string(root[definition.safeActionKey], file, definition.safeActionKey),
     scamCard: {
-      title: string(rawScamCard[definition.scamCard.titleKey], file, `scamCard.${definition.scamCard.titleKey}`),
-      trick: string(rawScamCard[definition.scamCard.trickKey], file, `scamCard.${definition.scamCard.trickKey}`),
-      warning: string(rawScamCard[definition.scamCard.warningKey], file, `scamCard.${definition.scamCard.warningKey}`),
-      defense: string(rawScamCard[definition.scamCard.defenseKey], file, `scamCard.${definition.scamCard.defenseKey}`)
+      title: string(scamCardRaw[definition.scamCard.titleKey], file, `scamCard.${definition.scamCard.titleKey}`),
+      trick: string(scamCardRaw[definition.scamCard.trickKey], file, `scamCard.${definition.scamCard.trickKey}`),
+      warning: string(scamCardRaw[definition.scamCard.warningKey], file, `scamCard.${definition.scamCard.warningKey}`),
+      defense: string(scamCardRaw[definition.scamCard.defenseKey], file, `scamCard.${definition.scamCard.defenseKey}`)
     }
   };
+  if (!/^\d{6}$/.test(text.fakeOtp)) fail(file, "fakeOtp", "must be exactly six fictional digits.");
+  return text;
 }
 
 export async function loadLevel(levelId: number, language: Language): Promise<LevelPack> {
@@ -290,45 +282,118 @@ export async function loadLevel(levelId: number, language: Language): Promise<Le
   const fileId = String(levelId).padStart(2, "0");
   const definitionPath = `/content/levels/level-${fileId}.json`;
   const textPath = `/content/level-text/${language}/level-${fileId}.json`;
-  const definitionFile = await readJson(definitionPath);
-  const definition = validateDefinition(definitionFile, levelId, definitionPath);
-  const textFile = await readJson(textPath);
-  const text = validateText(textFile, definition, textPath);
+  const definition = validateDefinition(await readJson(definitionPath), levelId, definitionPath);
+  const text = validateText(await readJson(textPath), definition, textPath);
   return { definition, text };
 }
 
-export function startSession(pack: LevelPack, attempt = 1): LevelSession {
+export function startSession(pack: LevelPack, attempt = 1, now = Date.now()): LevelSession {
+  const callScene = pack.definition.scenes.find((scene) => scene.view === "call");
+  const variantCount = callScene?.timelineVariants?.length ?? 1;
   return {
-    pack,
-    sceneId: pack.definition.startSceneId,
-    meters: { ...pack.definition.initialMeters },
-    actions: [],
-    attempt
+    pack, sceneId: pack.definition.startSceneId, meters: { ...pack.definition.initialMeters },
+    score: 0, actions: [], qualifiers: [], foundClues: [], attempt,
+    variantIndex: Math.max(0, (attempt - 1) % variantCount),
+    callStartedAt: null, callStoppedAt: null, sceneEnteredAt: now,
+    enteredOtp: "", otpError: false, sequenceBalance: pack.text.startingBalance
   };
 }
 
 export function currentScene(session: LevelSession): LevelScene {
   const scene = session.pack.definition.scenes.find((item) => item.id === session.sceneId);
-  if (!scene) throw new Error(`Level ${session.pack.definition.id}: current scene "${session.sceneId}" is missing.`);
+  if (!scene) throw new Error(`Level ${session.pack.definition.id}: scene "${session.sceneId}" is missing.`);
   return scene;
 }
 
-export function choose(session: LevelSession, choiceId: string): LevelSession {
+export function currentVariant(session: LevelSession) {
+  const scene = session.pack.definition.scenes.find((item) => item.view === "call");
+  return scene?.timelineVariants?.[session.variantIndex] ?? scene?.timelineVariants?.[0];
+}
+
+export function callElapsedSeconds(session: LevelSession, now = Date.now()): number {
+  if (session.callStartedAt === null) return 0;
+  const endedAt = session.callStoppedAt ?? now;
+  return Math.max(0, Math.floor((endedAt - session.callStartedAt) / 1000));
+}
+
+export function advanceSession(session: LevelSession, now = Date.now()): LevelSession {
   const scene = currentScene(session);
-  const choice = scene.choices.find((item) => item.id === choiceId);
-  if (!choice) throw new Error(`Level ${session.pack.definition.id}: choice "${choiceId}" is not available in scene "${scene.id}".`);
-  const meters = { ...session.meters };
-  for (const meter of meterNames) meters[meter] = Math.max(0, Math.min(100, meters[meter] + choice.effects[meter]));
+  if (scene.view !== "debit-sequence" || !scene.sequence) return session;
+  const elapsed = now - session.sceneEnteredAt;
+  const balanceEvent = [...scene.sequence.events].reverse().find((event) => event.afterMs <= elapsed && event.balance !== undefined);
+  const next = balanceEvent?.balance ?? session.pack.text.startingBalance;
+  if (elapsed >= scene.sequence.durationMs && scene.completeNextSceneId) {
+    return { ...session, sceneId: scene.completeNextSceneId, sceneEnteredAt: now, sequenceBalance: 0, meters: { ...session.meters, money: 0 } };
+  }
+  if (next === session.sequenceBalance) return session;
+  return { ...session, sequenceBalance: next };
+}
+
+function moveTo(session: LevelSession, nextSceneId: string, now: number): LevelSession {
+  const nextScene = session.pack.definition.scenes.find((scene) => scene.id === nextSceneId);
   return {
-    ...session,
-    sceneId: choice.nextSceneId,
-    meters,
-    actions: [...new Set([...session.actions, ...(choice.actions ?? [])])]
+    ...session, sceneId: nextSceneId, sceneEnteredAt: now,
+    sequenceBalance: nextScene?.view === "debit-sequence" ? session.pack.text.startingBalance : session.sequenceBalance,
+    enteredOtp: nextScene?.view === "keypad" ? session.enteredOtp : session.enteredOtp,
+    otpError: false
   };
 }
 
-export function rewind(session: LevelSession): LevelSession {
-  return startSession(session.pack, session.attempt + 1);
+export function performAction(session: LevelSession, actionId: string, now = Date.now()): LevelSession {
+  const scene = currentScene(session);
+  const action = scene.actions.find((item) => item.id === actionId);
+  if (!action) throw new Error(`Level ${session.pack.definition.id}: action "${actionId}" is not available in scene "${scene.id}".`);
+  let next: LevelSession = {
+    ...session,
+    actions: [...session.actions, action.id],
+    score: session.score + (action.score ?? 0),
+    qualifiers: [...new Set([...session.qualifiers, ...(action.qualifiers ?? [])])]
+  };
+  if (action.kind === "submit-otp") return submitOtp(session, session.enteredOtp, now);
+  if (!action.nextSceneId) return next;
+  if (scene.ending && action.nextSceneId === session.pack.definition.startSceneId) {
+    return startSession(session.pack, session.attempt + 1, now);
+  }
+  if (action.kind === "accept-call") next = { ...next, callStartedAt: now, callStoppedAt: null };
+  if (["decline-call", "hang-up", "call-card", "report"].includes(action.kind)) next = { ...next, callStoppedAt: now };
+  return moveTo(next, action.nextSceneId, now);
+}
+
+export function typeDigit(session: LevelSession, digit: string): LevelSession {
+  if (!/^\d$/.test(digit) || session.enteredOtp.length >= 6) return session;
+  return { ...session, enteredOtp: `${session.enteredOtp}${digit}`, otpError: false };
+}
+export function backspace(session: LevelSession): LevelSession {
+  return { ...session, enteredOtp: session.enteredOtp.slice(0, -1), otpError: false };
+}
+export function submitOtp(session: LevelSession, entered = session.enteredOtp, now = Date.now()): LevelSession {
+  const scene = currentScene(session);
+  if (scene.view !== "keypad") return session;
+  const action = scene.actions.find((item) => item.kind === "submit-otp");
+  if (entered !== session.pack.text.fakeOtp || !action?.nextSceneId) return { ...session, otpError: true };
+  const next = { ...session, actions: [...session.actions, action.id], score: session.score + (action.score ?? 0) };
+  return moveTo(next, action.nextSceneId, now);
+}
+
+export function spotClue(session: LevelSession, flagKey: string): LevelSession {
+  if (!session.pack.definition.redFlagKeys.includes(flagKey) || session.foundClues.includes(flagKey)) return session;
+  return { ...session, foundClues: [...session.foundClues, flagKey], score: session.score + session.pack.definition.clueBonus };
+}
+
+export function sceneMessages(session: LevelSession, now = Date.now()): MessageReference[] {
+  const scene = currentScene(session);
+  if (scene.view === "call") {
+    const variant = currentVariant(session);
+    const elapsed = callElapsedSeconds(session, now);
+    const visibleIds = new Set((variant?.events ?? []).filter((event) => event.atSecond <= elapsed).map((event) => event.messageId));
+    return scene.messages.filter((message) => visibleIds.has(message.id));
+  }
+  if (scene.view === "debit-sequence" && scene.sequence) {
+    const elapsed = now - session.sceneEnteredAt;
+    const visibleIds = new Set(scene.sequence.events.filter((event) => event.afterMs <= elapsed).map((event) => event.messageId));
+    return scene.messages.filter((message) => visibleIds.has(message.id));
+  }
+  return scene.messages;
 }
 
 export function starsFor(session: LevelSession): number {
@@ -336,13 +401,11 @@ export function starsFor(session: LevelSession): number {
   if (!ending) return 0;
   const initial = session.pack.definition.initialMeters;
   const satisfied = new Set<string>([
-    ...ending.qualifiers,
+    ...ending.qualifiers, ...session.qualifiers,
     ...(session.meters.money >= initial.money ? ["moneySafe"] : []),
     ...(session.meters.data >= initial.data ? ["dataSafe"] : [])
   ]);
   let stars = 0;
-  for (const rule of session.pack.definition.starRules) {
-    if (rule.requires.every((requirement) => satisfied.has(requirement))) stars = Math.max(stars, rule.stars);
-  }
+  for (const rule of session.pack.definition.starRules) if (rule.requires.every((requirement) => satisfied.has(requirement))) stars = Math.max(stars, rule.stars);
   return stars;
 }
