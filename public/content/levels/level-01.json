@@ -1,0 +1,81 @@
+{
+  "id": 1,
+  "chapter": "A",
+  "titleKey": "title",
+  "trickType": "Urgency",
+  "startSceneId": "incoming-call",
+  "initialMeters": {
+    "money": 100,
+    "data": 100,
+    "peace": 100
+  },
+  "scenes": [
+    {
+      "id": "incoming-call",
+      "channel": "call",
+      "messages": [
+        { "id": "caller-claim", "channel": "call", "speakerKey": "caller", "textKey": "callerClaim" },
+        { "id": "otp-sms", "channel": "sms", "speakerKey": "smsSender", "textKey": "otpArrived" }
+      ],
+      "choices": [
+        { "id": "share-otp", "labelKey": "shareOtp", "effects": { "money": -100, "data": -25, "peace": -20 }, "nextSceneId": "otp-shared" },
+        { "id": "argue", "labelKey": "argue", "effects": { "money": 0, "data": 0, "peace": -20 }, "nextSceneId": "pressure" },
+        { "id": "hang-up", "labelKey": "hangUp", "effects": { "money": 0, "data": 0, "peace": 0 }, "nextSceneId": "safe" },
+        { "id": "hang-up-and-report", "labelKey": "hangUpAndReport", "effects": { "money": 0, "data": 0, "peace": 0 }, "actions": ["reported"], "nextSceneId": "reported" }
+      ]
+    },
+    {
+      "id": "pressure",
+      "channel": "call",
+      "messages": [
+        { "id": "pressure-message", "channel": "call", "speakerKey": "caller", "textKey": "pressureMessage" }
+      ],
+      "choices": [
+        { "id": "share-otp-after-pressure", "labelKey": "shareOtp", "effects": { "money": -100, "data": -25, "peace": -20 }, "nextSceneId": "otp-shared" },
+        { "id": "hang-up-after-pressure", "labelKey": "hangUp", "effects": { "money": 0, "data": 0, "peace": 0 }, "nextSceneId": "safe" },
+        { "id": "report-after-pressure", "labelKey": "hangUpAndReport", "effects": { "money": 0, "data": 0, "peace": 0 }, "actions": ["reported"], "nextSceneId": "reported" }
+      ]
+    },
+    {
+      "id": "otp-shared",
+      "channel": "app",
+      "messages": [
+        { "id": "loss-message", "channel": "app", "speakerKey": "guide", "textKey": "lossMessage" }
+      ],
+      "choices": [],
+      "ending": { "kind": "loss", "qualifiers": [], "rewindAvailable": true }
+    },
+    {
+      "id": "safe",
+      "channel": "app",
+      "messages": [
+        { "id": "safe-message", "channel": "app", "speakerKey": "guide", "textKey": "safeMessage" }
+      ],
+      "choices": [],
+      "ending": { "kind": "safe", "qualifiers": ["survived"], "rewindAvailable": false }
+    },
+    {
+      "id": "reported",
+      "channel": "app",
+      "messages": [
+        { "id": "reported-message", "channel": "app", "speakerKey": "guide", "textKey": "reportedMessage" }
+      ],
+      "choices": [],
+      "ending": { "kind": "reported", "qualifiers": ["survived", "reported"], "rewindAvailable": false }
+    }
+  ],
+  "redFlagKeys": ["urgency", "threat", "otp-request"],
+  "lessonKey": "otpLesson",
+  "safeActionKey": "safeAction",
+  "starRules": [
+    { "stars": 1, "requires": ["survived"] },
+    { "stars": 2, "requires": ["survived", "moneySafe", "dataSafe"] },
+    { "stars": 3, "requires": ["survived", "moneySafe", "dataSafe", "reported"] }
+  ],
+  "scamCard": {
+    "titleKey": "scamCardTitle",
+    "trickKey": "scamTrick",
+    "warningKey": "scamWarning",
+    "defenseKey": "scamDefense"
+  }
+}

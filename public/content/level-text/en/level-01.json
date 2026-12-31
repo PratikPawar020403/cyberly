@@ -1,0 +1,62 @@
+{
+  "title": "The OTP call",
+  "callerNumber": "00000-12345",
+  "scenes": {
+    "incoming-call": {
+      "messages": {
+        "caller-claim": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Your card will be blocked in 10 minutes. Tell me the OTP that just arrived so I can keep it active." },
+        "otp-sms": { "speaker": "SMS · Suraksha Bank (fictional)", "text": "Practice OTP: 563184. This fictional code is only for the game." }
+      },
+      "choices": {
+        "share-otp": "Share the OTP",
+        "argue": "Argue, but stay on the call",
+        "hang-up": "Hang up",
+        "hang-up-and-report": "Hang up, call the number on your card, and report on Chakshu"
+      }
+    },
+    "pressure": {
+      "messages": {
+        "pressure-message": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Why are you wasting time? Your card will be blocked. Tell me the code now." }
+      },
+      "choices": {
+        "share-otp-after-pressure": "Share the OTP",
+        "hang-up-after-pressure": "Hang up",
+        "report-after-pressure": "Hang up, call the number on your card, and report on Chakshu"
+      }
+    },
+    "otp-shared": {
+      "messages": {
+        "loss-message": { "speaker": "Cyber Didi", "text": "In this practice scenario, the OTP was shared and Money fell to 0. You can rewind and try a safer choice." }
+      },
+      "outcomeTitle": "The caller got the key",
+      "outcomeBody": "That was a pressured moment. Rewind to see how ending the call changes the outcome."
+    },
+    "safe": {
+      "messages": {
+        "safe-message": { "speaker": "Cyber Didi", "text": "You ended the call without sharing the code. Your Money and Personal Data stay safe." }
+      },
+      "outcomeTitle": "You stopped the call",
+      "outcomeBody": "You protected your Money and Personal Data by ending the call."
+    },
+    "reported": {
+      "messages": {
+        "reported-message": { "speaker": "Cyber Didi", "text": "You ended the call, used the number printed on your card to verify, and reported the suspicious call on Chakshu." }
+      },
+      "outcomeTitle": "You verified and reported",
+      "outcomeBody": "You protected your Money and Personal Data, then reported the suspicious call."
+    }
+  },
+  "redFlags": {
+    "urgency": "A short deadline: “in 10 minutes.”",
+    "threat": "A threat to block the card unless you act now.",
+    "otp-request": "The caller asks you to share an OTP."
+  },
+  "otpLesson": "A bank will not ask you for your OTP. The OTP is your key.",
+  "safeAction": "Hang up. Call the number printed on your card to check, and report a suspicious call on Chakshu.",
+  "scamCard": {
+    "title": "The OTP call",
+    "trick": "Urgency",
+    "warning": "A caller creates a short deadline and asks for your OTP.",
+    "defense": "Never share an OTP. Hang up and verify using the number printed on your card."
+  }
+}

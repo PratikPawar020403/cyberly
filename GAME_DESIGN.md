@@ -4,8 +4,8 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** 2
 - **Last completed step:** 1 (approved by Owner)
-- **Next action:** Coding agent starts Step 2: level engine and Level 1
-- **Open bugs:** none known
+- **Next action:** Owner tests Step 2 and reports approval or issues
+- **Open bugs:** none known; Step 2 is built and awaiting Owner review
 - **Decisions changed since v1:** none
 
 To resume with a new agent, share the whole project folder and say: "Read GAME_DESIGN.md. I am on Step N."
