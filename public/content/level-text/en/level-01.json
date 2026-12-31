@@ -27,7 +27,14 @@
         "caller-threat-c": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Hang up and you will lose access to the card.", "cluePhrase": "lose access to the card" },
         "caller-final-c": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Final warning. Say the six digits now.", "cluePhrase": "Final warning" }
       },
-      "actions": { "open-sms": "Open SMS", "open-bank": "Bank app", "hang-up": "Hang up" }
+      "actions": { "open-sms": "Open SMS", "open-bank": "Bank app", "argue": "Push back", "hang-up": "Hang up" }
+    },
+    "argue-reply": {
+      "messages": {
+        "player-argue": { "speaker": "You", "text": "I will not share a code. I will check my card." },
+        "caller-argue-reply": { "speaker": "Caller · Suraksha Bank (fictional)", "text": "Stop wasting time. This is your last chance." }
+      },
+      "actions": { "reply-return-call": "Back to call", "reply-open-sms": "Open SMS", "reply-open-bank": "Bank app", "reply-hangup": "Hang up" }
     },
     "sms": {
       "messages": {
@@ -40,7 +47,7 @@
       "messages": {
         "bank-card": { "speaker": "Suraksha Bank · practice app", "text": "Check the number printed on your practice card before calling." }
       },
-      "actions": { "call-card-number": "Call card number (simulation)", "report-caller": "Report on Chakshu (practice)", "bank-to-call": "Return to call", "bank-hang-up": "Hang up" }
+      "actions": { "report-caller": "Report on Chakshu (practice)", "bank-to-call": "Return to call", "bank-hang-up": "Hang up" }
     },
     "debit-sequence": {
       "messages": {
@@ -55,14 +62,14 @@
         "blocked-result": { "speaker": "Cyber Didi", "text": "You ended the simulated call. Practice balance stayed safe." },
         "villain-frustrated": { "speaker": "Jaal Gang", "text": "The call is gone!" }
       },
-      "actions": { "replay-safe": "Replay" }
+      "actions": { "call-card-after-hangup": "Check card number", "replay-safe": "Replay" }
     },
     "verified": {
       "messages": {
         "verified-result": { "speaker": "Cyber Didi", "text": "You checked the number on the practice card. Call ended." },
         "villain-frustrated": { "speaker": "Jaal Gang", "text": "The call is gone!" }
       },
-      "actions": { "replay-verified": "Replay" }
+      "actions": { "report-caller": "Report on Chakshu (practice)", "replay-verified": "Replay" }
     },
     "reported": {
       "messages": {
@@ -76,7 +83,7 @@
         "loss-result": { "speaker": "Cyber Didi", "text": "The fake code was entered. Practice balance fell to 0." },
         "loss-villain": { "speaker": "Jaal Gang", "text": "We got the key!" }
       },
-      "actions": { "replay-loss": "Replay" }
+      "actions": { "replay-loss": "Replay", "rewind-loss": "Rewind" }
     }
   },
   "redFlags": {

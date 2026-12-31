@@ -27,7 +27,14 @@
         "caller-threat-c": { "speaker": "कॉलर · सुरक्षा बैंक (काल्पनिक)", "text": "कॉल काटी तो आपके कार्ड का एक्सेस चला जाएगा।", "cluePhrase": "एक्सेस चला जाएगा" },
         "caller-final-c": { "speaker": "कॉलर · सुरक्षा बैंक (काल्पनिक)", "text": "आख़िरी चेतावनी। अभी छह अंक बताइए।", "cluePhrase": "आख़िरी चेतावनी" }
       },
-      "actions": { "open-sms": "एसएमएस खोलें", "open-bank": "बैंक ऐप", "hang-up": "कॉल काटें" }
+      "actions": { "open-sms": "एसएमएस खोलें", "open-bank": "बैंक ऐप", "argue": "जवाब दें", "hang-up": "कॉल काटें" }
+    },
+    "argue-reply": {
+      "messages": {
+        "player-argue": { "speaker": "आप", "text": "मैं कोड नहीं बताऊँगा। मैं कार्ड पर नंबर जाँचूँगा।" },
+        "caller-argue-reply": { "speaker": "कॉलर · सुरक्षा बैंक (काल्पनिक)", "text": "समय बर्बाद मत कीजिए। यह आख़िरी मौका है।" }
+      },
+      "actions": { "reply-return-call": "कॉल पर लौटें", "reply-open-sms": "एसएमएस खोलें", "reply-open-bank": "बैंक ऐप", "reply-hangup": "कॉल काटें" }
     },
     "sms": {
       "messages": {
@@ -40,7 +47,7 @@
       "messages": {
         "bank-card": { "speaker": "सुरक्षा बैंक · अभ्यास ऐप", "text": "कॉल करने से पहले अभ्यास कार्ड पर छपा नंबर जाँचें।" }
       },
-      "actions": { "call-card-number": "कार्ड के नंबर पर कॉल (अभ्यास)", "report-caller": "चक्षु पर रिपोर्ट (अभ्यास)", "bank-to-call": "कॉल पर लौटें", "bank-hang-up": "कॉल काटें" }
+      "actions": { "report-caller": "चक्षु पर रिपोर्ट (अभ्यास)", "bank-to-call": "कॉल पर लौटें", "bank-hang-up": "कॉल काटें" }
     },
     "debit-sequence": {
       "messages": {
@@ -55,14 +62,14 @@
         "blocked-result": { "speaker": "साइबर दीदी", "text": "आपने अभ्यास कॉल काट दी। अभ्यास बैलेंस सुरक्षित रहा।" },
         "villain-frustrated": { "speaker": "जाल गैंग", "text": "कॉल चली गई!" }
       },
-      "actions": { "replay-safe": "फिर खेलें" }
+      "actions": { "call-card-after-hangup": "कार्ड नंबर जाँचें", "replay-safe": "फिर खेलें" }
     },
     "verified": {
       "messages": {
         "verified-result": { "speaker": "साइबर दीदी", "text": "आपने अभ्यास कार्ड पर नंबर जाँचा। कॉल कट गई।" },
         "villain-frustrated": { "speaker": "जाल गैंग", "text": "कॉल चली गई!" }
       },
-      "actions": { "replay-verified": "फिर खेलें" }
+      "actions": { "report-caller": "चक्षु पर रिपोर्ट (अभ्यास)", "replay-verified": "फिर खेलें" }
     },
     "reported": {
       "messages": {
@@ -76,7 +83,7 @@
         "loss-result": { "speaker": "साइबर दीदी", "text": "काल्पनिक कोड लिखा गया। अभ्यास बैलेंस 0 हो गया।" },
         "loss-villain": { "speaker": "जाल गैंग", "text": "चाबी हमारे हाथ लग गई!" }
       },
-      "actions": { "replay-loss": "फिर खेलें" }
+      "actions": { "replay-loss": "फिर खेलें", "rewind-loss": "वापस जाएँ" }
     }
   },
   "redFlags": {

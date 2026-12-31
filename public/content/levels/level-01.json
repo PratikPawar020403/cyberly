@@ -5,7 +5,7 @@
   "trickType": "Urgency",
   "startSceneId": "ringing",
   "callDurationSeconds": 45,
-  "clueBonus": 75,
+  "clueBonus": 10,
   "initialMeters": { "money": 100, "data": 100, "peace": 100 },
   "scenes": [
     {
@@ -17,7 +17,7 @@
       ],
       "actions": [
         { "id": "accept", "labelKey": "accept", "kind": "accept-call", "nextSceneId": "live-call" },
-        { "id": "decline", "labelKey": "decline", "kind": "decline-call", "nextSceneId": "blocked", "score": 250, "qualifiers": ["survived"] }
+        { "id": "decline", "labelKey": "decline", "kind": "decline-call", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
       ]
     },
     {
@@ -40,22 +40,39 @@
       ],
       "timelineVariants": [
         { "id": "quick-pressure", "events": [
-          { "atSecond": 0, "messageId": "caller-open" }, { "atSecond": 13, "messageId": "caller-check" },
-          { "atSecond": 28, "messageId": "caller-threat" }, { "atSecond": 41, "messageId": "caller-final" }
+          { "atSecond": 0, "messageId": "caller-open" }, { "atSecond": 22, "messageId": "caller-check" },
+          { "atSecond": 40, "messageId": "caller-threat" }, { "atSecond": 44, "messageId": "caller-final" }
         ] },
         { "id": "slow-build", "events": [
-          { "atSecond": 0, "messageId": "caller-open-b" }, { "atSecond": 17, "messageId": "caller-check-b" },
-          { "atSecond": 30, "messageId": "caller-threat-b" }, { "atSecond": 43, "messageId": "caller-final-b" }
+          { "atSecond": 0, "messageId": "caller-open-b" }, { "atSecond": 23, "messageId": "caller-check-b" },
+          { "atSecond": 39, "messageId": "caller-threat-b" }, { "atSecond": 43, "messageId": "caller-final-b" }
         ] },
         { "id": "early-rush", "events": [
-          { "atSecond": 0, "messageId": "caller-open-c" }, { "atSecond": 9, "messageId": "caller-check-c" },
-          { "atSecond": 24, "messageId": "caller-threat-c" }, { "atSecond": 38, "messageId": "caller-final-c" }
+          { "atSecond": 0, "messageId": "caller-open-c" }, { "atSecond": 20, "messageId": "caller-check-c" },
+          { "atSecond": 40, "messageId": "caller-threat-c" }, { "atSecond": 44, "messageId": "caller-final-c" }
         ] }
       ],
       "actions": [
         { "id": "open-sms", "labelKey": "openSms", "kind": "navigate", "nextSceneId": "sms" },
         { "id": "open-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
-        { "id": "hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 250, "qualifiers": ["survived"] }
+        { "id": "argue", "labelKey": "argue", "kind": "argue", "nextSceneId": "argue-reply", "effects": { "peace": -15 }, "once": true },
+        { "id": "hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
+      ],
+      "timeout": { "nextSceneId": "blocked", "effects": { "peace": -15 }, "qualifiers": ["survived"] }
+    },
+    {
+      "id": "argue-reply",
+      "view": "reply",
+      "channel": "call",
+      "messages": [
+        { "id": "player-argue", "channel": "chat", "speakerKey": "player", "textKey": "playerArgue" },
+        { "id": "caller-argue-reply", "channel": "call", "speakerKey": "caller", "textKey": "callerArgueReply" }
+      ],
+      "actions": [
+        { "id": "reply-return-call", "labelKey": "returnToCall", "kind": "navigate", "nextSceneId": "live-call" },
+        { "id": "reply-open-sms", "labelKey": "openSms", "kind": "navigate", "nextSceneId": "sms" },
+        { "id": "reply-open-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
+        { "id": "reply-hangup", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
       ]
     },
     {
@@ -69,7 +86,7 @@
         { "id": "type-otp", "labelKey": "typeOtp", "kind": "navigate", "nextSceneId": "keypad" },
         { "id": "sms-to-call", "labelKey": "returnToCall", "kind": "navigate", "nextSceneId": "live-call" },
         { "id": "sms-to-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
-        { "id": "sms-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 250, "qualifiers": ["survived"] }
+        { "id": "sms-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
       ]
     },
     {
@@ -78,10 +95,10 @@
       "channel": "app",
       "messages": [],
       "actions": [
-        { "id": "submit-otp", "labelKey": "submitOtp", "kind": "submit-otp", "nextSceneId": "debit-sequence" },
+        { "id": "submit-otp", "labelKey": "submitOtp", "kind": "submit-otp", "nextSceneId": "debit-sequence", "score": -20 },
         { "id": "keypad-to-sms", "labelKey": "returnToSms", "kind": "navigate", "nextSceneId": "sms" },
         { "id": "keypad-to-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
-        { "id": "keypad-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 250, "qualifiers": ["survived"] }
+        { "id": "keypad-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
       ]
     },
     {
@@ -92,10 +109,8 @@
         { "id": "bank-card", "channel": "app", "speakerKey": "bankApp", "textKey": "bankCard" }
       ],
       "actions": [
-        { "id": "call-card-number", "labelKey": "callCardNumber", "kind": "call-card", "nextSceneId": "verified", "score": 350, "qualifiers": ["survived", "verified"] },
-        { "id": "report-caller", "labelKey": "reportCaller", "kind": "report", "nextSceneId": "reported", "score": 500, "qualifiers": ["survived", "verified", "reported"] },
         { "id": "bank-to-call", "labelKey": "returnToCall", "kind": "navigate", "nextSceneId": "live-call" },
-        { "id": "bank-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 250, "qualifiers": ["survived"] }
+        { "id": "bank-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
       ]
     },
     {
@@ -110,9 +125,9 @@
       "sequence": {
         "durationMs": 2500,
         "events": [
-          { "afterMs": 0, "messageId": "debit-one", "balance": 70 },
-          { "afterMs": 800, "messageId": "debit-two", "balance": 0 },
-          { "afterMs": 1600, "messageId": "villain-win", "balance": 0 }
+          { "id": "first-debit", "afterMs": 0, "messageId": "debit-one", "balance": 70, "effects": { "money": -30 } },
+          { "id": "second-debit", "afterMs": 800, "messageId": "debit-two", "balance": 0, "effects": { "money": -70 } },
+          { "id": "villain-celebrates", "afterMs": 1600, "messageId": "villain-win", "balance": 0 }
         ]
       },
       "completeNextSceneId": "loss",
@@ -127,6 +142,7 @@
         { "id": "villain-frustrated", "channel": "chat", "speakerKey": "villain", "textKey": "villainFrustrated" }
       ],
       "actions": [
+        { "id": "call-card-after-hangup", "labelKey": "callCardNumber", "kind": "call-card", "nextSceneId": "verified", "score": 20, "qualifiers": ["verified"] },
         { "id": "replay-safe", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" }
       ],
       "ending": { "kind": "safe", "qualifiers": ["survived"], "rewindAvailable": false }
@@ -140,6 +156,7 @@
         { "id": "villain-frustrated", "channel": "chat", "speakerKey": "villain", "textKey": "villainFrustrated" }
       ],
       "actions": [
+        { "id": "report-caller", "labelKey": "reportCaller", "kind": "report", "nextSceneId": "reported", "score": 25, "qualifiers": ["reported"] },
         { "id": "replay-verified", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" }
       ],
       "ending": { "kind": "safe", "qualifiers": ["survived"], "rewindAvailable": false }
@@ -166,9 +183,10 @@
         { "id": "loss-villain", "channel": "chat", "speakerKey": "villain", "textKey": "villainWin" }
       ],
       "actions": [
-        { "id": "replay-loss", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" }
+        { "id": "replay-loss", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" },
+        { "id": "rewind-loss", "labelKey": "rewind", "kind": "rewind" }
       ],
-      "ending": { "kind": "loss", "qualifiers": [], "rewindAvailable": false }
+      "ending": { "kind": "loss", "qualifiers": [], "rewindAvailable": true }
     }
   ],
   "redFlagKeys": ["urgency", "threat", "otp-request"],

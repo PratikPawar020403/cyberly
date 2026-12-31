@@ -1,6 +1,7 @@
 import levelMap from "../content/level-map.json";
 import { uiCopy, type Language } from "./content/ui-copy";
-import { advanceSession, backspace, callElapsedSeconds, currentScene, loadLevel, performAction, sceneMessages, spotClue, startSession, starsFor, type Channel, type LevelSession, type LocalizedMessage, type MessageReference } from "./level-engine";
+import { mountHomeScreen, renderHomeScreen, type HomeHooks } from "./home-screen";
+import { advanceSession, backspace, callElapsedSeconds, callIsLive, currentScene, loadLevel, pauseCall, performAction, resumeCall, sceneMessages, spotClue, startSession, starsFor, type Channel, type LevelSession, type LocalizedMessage, type MessageReference, type SceneAction } from "./level-engine";
 import "./style.css";
 
 type Hero = "sharma" | "sunita";
@@ -25,7 +26,9 @@ let language: Language = readPreference("cyber-kavach-language") === "hi" ? "hi"
 const savedHero = readPreference("cyber-kavach-hero");
 let selectedHero: Hero | null = savedHero === "sharma" || savedHero === "sunita" ? savedHero : null;
 let currentScreen: Screen = "home";
-let notice = "";
+let currentChapterIndex = 0;
+const earnedStarsByLevel: Record<number, number> = {};
+const bestScoreByLevel: Record<number, number> = {};
 let activeSession: LevelSession | null = null;
 let levelError = "";
 let lastRequestedLevel = 1;
@@ -33,15 +36,45 @@ let gameTicker: number | null = null;
 let soundMuted = readPreference("cyber-kavach-sound-muted") === "true";
 let scamCardOpen = false;
 let settingsOpen = false;
+let unmountHome: (() => void) | null = null;
+
+// Navigation hooks for the Cyberly home screen.
+const homeHooks: HomeHooks = {
+  onPlay: () => {
+    currentScreen = "hero-select";
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  onMissions: () => {
+    currentScreen = "map";
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  onSettings: () => {
+    settingsOpen = true;
+    render();
+    root.querySelector<HTMLButtonElement>("[data-action='close-settings']")?.focus();
+  },
+};
 
 if (!app) throw new Error("App root #app was not found.");
 const root: HTMLDivElement = app;
 
 function render(): void {
+  unmountHome?.();
+  unmountHome = null;
+
   const copy = uiCopy[language] as Copy;
   document.documentElement.lang = language;
   switch (currentScreen) {
-    case "home": root.innerHTML = renderHome(copy); break;
+    case "home":
+      root.innerHTML = renderHomeScreen();
+      unmountHome = mountHomeScreen(root, homeHooks);
+      if (settingsOpen) {
+        root.insertAdjacentHTML("beforeend", renderSettings(copy));
+        bindSettingsEvents();
+      }
+      return;
     case "hero-select": root.innerHTML = renderHeroSelect(copy); break;
     case "map": root.innerHTML = renderMap(copy); break;
     case "level-loading": root.innerHTML = renderLoading(copy); break;
@@ -50,28 +83,6 @@ function render(): void {
   }
   if (settingsOpen) root.insertAdjacentHTML("beforeend", renderSettings(copy));
   bindEvents();
-}
-
-function renderHome(copy: Copy): string {
-  return `
-    <main class="landing-screen" aria-labelledby="landing-title">
-      <picture class="landing-art" aria-hidden="true">
-        <source media="(max-width: 600px)" srcset="/images/home-phone.webp" type="image/webp" />
-        <img src="/images/home-wide.webp" alt="" fetchpriority="high" />
-      </picture>
-      <div class="landing-shade" aria-hidden="true"></div>
-      <div class="landing-shield-glow" aria-hidden="true"></div>
-      <svg class="landing-thread-pulse" viewBox="0 0 280 100" aria-hidden="true">
-        <g class="threads-wide"><path d="M0 72 C65 53 125 60 180 48 S235 32 280 22" /><path d="M0 91 C70 72 132 80 190 64 S240 48 280 42" /></g>
-        <g class="threads-phone"><path d="M0 94 C58 72 104 53 149 41 S225 16 280 7" /><path d="M0 100 C60 88 112 70 160 58 S225 36 280 26" /></g>
-      </svg>
-      <header class="landing-toolbar">${settingsButton(copy, true)}</header>
-      <section class="landing-copy">
-        <h1 id="landing-title">${copy.landingTitle}</h1>
-        <p>${copy.landingSubtitle}</p>
-      </section>
-      <button class="landing-play" data-action="play">${copy.play}</button>
-    </main>`;
 }
 
 function renderHeroSelect(copy: Copy): string {
@@ -127,54 +138,74 @@ function heroCard(id: Hero, label: string, image: string, selected: boolean): st
 }
 
 function renderMap(copy: Copy): string {
+  const chapter = chapters[currentChapterIndex] ?? chapters[0];
   const heroName = selectedHero === "sunita" ? copy.sunita : copy.sharma;
+  const heroImage = selectedHero === "sunita" ? "/images/hero-her.png" : "/images/hero-him.png";
+  const routeHeight = chapter.levels.length * 92;
   return `
-    <main class="page-shell map-screen">
-      <header class="topbar">
-        <button class="brand brand-button" data-action="home" aria-label="${copy.brand}, ${copy.returnHome}">
-          <span class="brand-mark" aria-hidden="true">K</span><span>${copy.brand}</span>
+    <main class="journey-screen" aria-labelledby="journey-title">
+      <header class="journey-tools">
+        <button class="journey-back" data-action="change-hero" aria-label="${copy.changeHero}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.2-6.8 6.8 6.8 6.8M8.5 12h11" /></svg>
         </button>
-        <div class="map-top-actions"><button class="quiet-button" data-action="change-hero">${copy.changeHero}</button>${settingsButton(copy)}</div>
+        ${settingsButton(copy)}
       </header>
-      <section class="map-intro">
-        <div class="map-avatar" aria-hidden="true">${selectedHero === "sunita" ? "सु" : "श"}</div>
-        <div><p class="eyebrow">${copy.mapEyebrow} · ${heroName}</p><h1>${copy.mapTitle}</h1><p class="lead">${copy.mapIntro}</p></div>
+      <section class="journey-content">
+        <div class="chapter-switcher" aria-label="${copy.chapterNavigation}">
+          <button class="chapter-arrow" data-action="previous-chapter" aria-label="${copy.previousChapter}" ${currentChapterIndex === 0 ? "disabled" : ""}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+          </button>
+          <div class="chapter-switcher-copy">
+            <p>${copy.chapter} ${chapter.id} <span>${currentChapterIndex + 1} / ${chapters.length}</span></p>
+            <h1 id="journey-title">${copy[chapter.titleKey]}</h1>
+          </div>
+          <button class="chapter-arrow" data-action="next-chapter" aria-label="${copy.nextChapter}" ${currentChapterIndex === chapters.length - 1 ? "disabled" : ""}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+        <p class="journey-intro">${copy.mapIntro}</p>
+        <div class="journey-canvas" style="height:${routeHeight}px">
+          <svg class="journey-thread" viewBox="0 0 100 ${routeHeight}" preserveAspectRatio="none" aria-hidden="true"><path d="${renderJourneyPath(chapter.levels.length)}" /></svg>
+          <ol class="journey-stops" aria-label="${copy.chapter} ${chapter.id}: ${copy.levelsInChapter}">
+            ${chapter.levels.map((level, index) => renderJourneyStop(level, index, copy, heroName, heroImage)).join("")}
+          </ol>
+        </div>
       </section>
-      <div class="map-note"><span class="note-icon" aria-hidden="true">✦</span><span>${copy.mapNote}</span><span class="progress-count">1 / 30</span></div>
-      <div class="chapter-list">
-        ${chapters.map((chapter) => renderChapter(chapter, copy)).join("")}
-      </div>
-      <p class="inline-notice map-notice" role="status">${notice}</p>
-      <footer class="site-footer"><button class="text-button" data-action="home">${copy.returnHome}</button><span>30 levels · 5 chapters</span></footer>
     </main>`;
 }
 
-function renderChapter(chapter: Chapter, copy: Copy): string {
-  const chapterName = copy[chapter.titleKey];
-  return `
-    <section class="chapter-card" aria-labelledby="chapter-${chapter.id}">
-      <div class="chapter-heading">
-        <span class="chapter-badge">${chapter.id}</span>
-        <div><p class="chapter-kicker">${copy.chapter} ${chapter.id}</p><h2 id="chapter-${chapter.id}">${chapterName}</h2></div>
-        ${chapter.id === "A" ? `<span class="chapter-progress">1 / 6</span>` : ""}
-      </div>
-      <ol class="level-grid">
-        ${chapter.levels.map((level) => renderLevelTile(level, copy)).join("")}
-      </ol>
-    </section>`;
+function renderJourneyPath(levelCount: number): string {
+  const nodeY = (index: number) => 46 + index * 92;
+  let path = `M17 ${nodeY(0)}`;
+  for (let index = 1; index < levelCount; index += 1) {
+    const fromX = index % 2 === 1 ? 17 : 83;
+    const toX = index % 2 === 1 ? 83 : 17;
+    const fromY = nodeY(index - 1);
+    const toY = nodeY(index);
+    const middleY = (fromY + toY) / 2;
+    path += ` C${fromX} ${middleY},${toX} ${middleY},${toX} ${toY}`;
+  }
+  return path;
 }
 
-function renderLevelTile(level: Level, copy: Copy): string {
-  const unlocked = level.id === 1;
+function renderJourneyStop(level: Level, index: number, copy: Copy, heroName: string, heroImage: string): string {
+  const isCurrent = level.id === 1;
+  const unlocked = isCurrent;
+  const starsEarned = earnedStarsByLevel[level.id] ?? 0;
   const number = String(level.id).padStart(2, "0");
   const title = escapeHtml(level.title);
+  const stars = [1, 2, 3].map((star) => `<span aria-hidden="true">${star <= starsEarned ? "★" : "☆"}</span>`).join("");
+  const status = unlocked ? copy.unlocked : copy.locked;
+  const starLabel = `${copy.starsEarned}: ${starsEarned} / 3`;
   return `
-    <li>
-      <button class="level-card${unlocked ? " level-unlocked" : " level-locked"}" data-action="level" data-level="${level.id}" ${unlocked ? "" : "disabled"} aria-label="${copy.level} ${level.id}: ${title}, ${unlocked ? copy.unlocked : copy.locked}">
-        <span class="level-number">${number}</span>
-        <span class="level-copy"><strong>${title}</strong><small>${copy.level} ${level.id}</small></span>
-        <span class="level-state" aria-hidden="true">${unlocked ? "→" : "⌑"}</span>
+    <li class="journey-stop ${index % 2 === 0 ? "stop-left" : "stop-right"}">
+      <button class="journey-node${isCurrent ? " is-current" : " is-locked"}" data-action="level" data-level="${level.id}" ${unlocked ? "" : "disabled"} aria-current="${isCurrent ? "step" : "false"}" aria-label="${copy.level} ${level.id}: ${title}, ${status}. ${heroName}. ${starLabel}">
+        ${isCurrent ? `<img class="journey-hero-pin" src="${heroImage}" alt="" draggable="false" /><span class="journey-node-number">${number}</span>` : `<svg class="journey-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10"/><rect x="4.5" y="10" width="15" height="11" rx="2"/><circle cx="12" cy="15.5" r="1"/><path d="M12 16.5v1.5"/></svg>`}
       </button>
+      <div class="journey-stop-copy">
+        <strong>${copy.level} ${level.id} · ${title}</strong>
+        <span class="journey-stars" aria-label="${starLabel}">${stars}</span>
+      </div>
     </li>`;
 }
 
@@ -206,37 +237,33 @@ function renderLevelError(copy: Copy): string {
 function renderLevel(session: LevelSession, copy: Copy): string {
   const { definition, text } = session.pack;
   const now = Date.now();
-  const callIsLive = session.callStartedAt !== null && session.callStoppedAt === null;
-  const secondsLeft = callIsLive ? Math.max(0, definition.callDurationSeconds - callElapsedSeconds(session, now)) : definition.callDurationSeconds;
-  const progress = callIsLive ? Math.max(0, (secondsLeft / definition.callDurationSeconds) * 100) : 100;
+  const isLive = callIsLive(session);
+  const secondsLeft = isLive ? Math.max(0, definition.callDurationSeconds - callElapsedSeconds(session, now)) : definition.callDurationSeconds;
+  const progress = isLive ? Math.max(0, (secondsLeft / definition.callDurationSeconds) * 100) : 100;
   const channels: Record<Channel, string> = {
     call: copy.channelCall, sms: copy.channelSms, chat: copy.channelChat, app: copy.channelApp, email: copy.channelEmail
   };
   return `
-    <main class="page-shell game-screen">
-      <header class="topbar game-topbar">
-        <span class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>${copy.brand}</span></span>
-        <div class="game-top-actions">
-          <button class="sound-toggle" data-action="sound-toggle" aria-label="${soundMuted ? copy.unmuteSound : copy.muteSound}" aria-pressed="${soundMuted}">${soundMuted ? "🔇" : "🔊"}</button>
-          <button class="quiet-button" data-action="back-to-map">${copy.backToMap}</button>
-        </div>
+    <main class="level-play-screen level-view-${escapeHtml(currentScene(session).view)}" aria-label="${escapeHtml(text.title)}">
+      <header class="play-toolbar">
+        <button class="play-icon-button" data-action="back-to-map" aria-label="${copy.backToMap}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
+        <span class="practice-tag">${copy.practiceTag}</span>
+        <button class="play-icon-button" data-action="sound-toggle" aria-label="${soundMuted ? copy.unmuteSound : copy.muteSound}" aria-pressed="${soundMuted}">${soundMuted ? "🔇" : "🔊"}</button>
       </header>
-      <section class="game-heading">
-        <div><p class="eyebrow">${copy.chapterLevel} · ${escapeHtml(definition.trickType)}</p><h1>${escapeHtml(text.title)}</h1></div>
-        <span class="practice-badge">${copy.simulation}</span>
+      <section class="level-hud" aria-label="${copy.metersHeading}">
+        ${isLive ? `<div class="live-timer" role="timer" aria-label="${copy.timeLeft}"><span>${copy.timeLeft}</span><strong id="time-left">${secondsLeft}</strong><span>s</span><div class="timer-track" aria-hidden="true"><span id="timer-fill" style="width:${progress}%"></span></div></div>` : ""}
+        <div class="meter-row">
+          ${renderMeter(copy.money, "money", session.meters.money)}
+          ${renderMeter(copy.personalData, "data", session.meters.data)}
+          ${renderMeter(copy.peaceOfMind, "peace", session.meters.peace)}
+        </div>
       </section>
-      <section class="play-hud" aria-label="${copy.score}">
-        <div class="score-chip"><span>${copy.score}</span><strong id="score-value">${session.score}</strong></div>
-        ${callIsLive ? `<div class="timer-chip" role="timer" aria-label="${copy.timeLeft}"><span>${copy.timeLeft}</span><strong id="time-left">${secondsLeft}</strong><span class="timer-unit">s</span><div class="timer-track" aria-hidden="true"><span id="timer-fill" style="width:${progress}%"></span></div></div>` : ""}
-      </section>
-      <section class="phone-frame game-phone" aria-label="${copy.practicePhone}">
-        <div class="phone-speaker" aria-hidden="true"></div>
-        <div class="phone-status"><span>9:41</span><span class="simulation-pill">${copy.simulation}</span></div>
-        <div class="phone-appbar"><strong>${copy.practicePhone}</strong><span class="phone-safety">${copy.reportPracticeOnly}</span></div>
-        <div class="phone-view" id="phone-view">${renderSceneBody(session, copy, channels, now)}</div>
-      </section>
-      <p class="practice-footer"><span aria-hidden="true">◈</span>${copy.simulatedOnly}</p>
+      <section class="phone-experience" id="phone-view">${renderSceneBody(session, copy, channels, now)}</section>
     </main>`;
+}
+
+function renderMeter(label: string, meter: "money" | "data" | "peace", value: number): string {
+  return `<div class="meter-card" data-meter="${meter}" aria-label="${escapeHtml(label)} ${value} of 100"><div class="meter-label"><span>${escapeHtml(label)}</span><strong data-meter-value="${meter}">${value}</strong></div><div class="meter-track" aria-hidden="true"><span data-meter-fill="${meter}" style="width:${value}%"></span></div></div>`;
 }
 
 function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Channel, string>, now: number): string {
@@ -244,58 +271,67 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
   const scene = currentScene(session);
   const sceneText = text.scenes[scene.id];
   const messages = sceneMessages(session, now);
-  const actionButtons = renderSceneActions(scene.actions, sceneText.actions);
+  const actionButtons = renderSceneActions(scene.actions, sceneText.actions, session);
   const messageFeed = renderMessages(messages, sceneText.messages, channels, session, copy);
   if (scene.view === "ringing") {
     const caller = sceneText.messages[scene.messages[0]?.id];
-    return `<section class="ringing-screen" aria-labelledby="phone-scene-title">
-      <div class="ring-orbit" aria-hidden="true"><span>☎</span></div>
-      <p class="phone-eyebrow">${copy.simulation}</p><h2 id="phone-scene-title">${escapeHtml(caller?.speaker ?? copy.channelCall)}</h2>
-      <p class="caller-number">${escapeHtml(text.callerNumber)}</p><p class="ring-caption">${escapeHtml(caller?.text ?? "")}</p>
+    return `<section class="incoming-call-screen" aria-labelledby="phone-scene-title">
+      <div class="caller-hood" aria-hidden="true"><span></span></div>
+      <div class="incoming-copy"><p>${copy.channelCall}</p><h1 id="phone-scene-title">${escapeHtml(caller?.speaker ?? copy.channelCall)}</h1><span>${escapeHtml(text.callerNumber)}</span></div>
+      <p class="ring-caption">${escapeHtml(caller?.text ?? "")}</p>
       <div class="ring-actions">${actionButtons}</div>
     </section>`;
   }
   if (scene.view === "call") {
     return `<section class="active-call-screen" aria-labelledby="phone-scene-title">
-      <div class="call-person"><span class="caller-avatar" aria-hidden="true">?</span><div><h2 id="phone-scene-title">${escapeHtml(text.callerNumber)}</h2><p>${copy.channelCall} · ${copy.simulation}</p></div></div>
-      <div class="message-list call-feed" id="call-feed" aria-live="polite">${messageFeed || `<p class="call-waiting">…</p>`}</div>
+      <h1 class="sr-only" id="phone-scene-title">${escapeHtml(text.title)} · ${copy.channelCall}</h1>
+      <div class="call-avatar-small" aria-hidden="true"><span></span></div>
+      <p class="call-caller-number">${escapeHtml(text.callerNumber)}</p>
+      <div class="call-feed" id="call-feed" aria-live="polite">${messageFeed || `<p class="call-waiting">…</p>`}</div>
       <div class="call-actions">${actionButtons}</div>
     </section>`;
   }
+  if (scene.view === "reply") {
+    return `<section class="reply-screen" aria-labelledby="phone-scene-title"><h1 class="sr-only" id="phone-scene-title">${copy.channelCall}</h1><div class="reply-feed">${messageFeed}</div><div class="reply-actions">${actionButtons}</div></section>`;
+  }
   if (scene.view === "sms") {
-    return `<section class="sms-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon sms-icon">SMS</span><div><p>${copy.channelSms}</p><h2 id="phone-scene-title">${escapeHtml(text.bankName)} · ${copy.simulation}</h2></div></div>
+    return `<section class="phone-detail-screen sms-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon sms-icon">SMS</span><div><p>${copy.channelSms}</p><h1 id="phone-scene-title">${escapeHtml(text.bankName)}</h1></div></div>
       <div class="message-list sms-feed">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
   }
   if (scene.view === "keypad") {
     const digits = session.enteredOtp.split("").map(() => "●").join(" ");
-    return `<section class="keypad-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon keypad-icon">#</span><div><p>${copy.channelApp}</p><h2 id="phone-scene-title">${copy.otpPrompt}</h2></div></div>
+    return `<section class="phone-detail-screen keypad-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon keypad-icon">#</span><div><p>${copy.channelApp}</p><h1 id="phone-scene-title">${copy.otpPrompt}</h1></div></div>
       <div class="otp-display" aria-label="${session.enteredOtp.length} of 6 digits entered">${digits || "_ _ _ _ _ _"}</div>
       ${session.otpError ? `<p class="otp-error" role="status">${copy.wrongOtp}</p>` : ""}
       <div class="number-pad" aria-label="Practice keypad">${Array.from({ length: 9 }, (_, index) => `<button data-action="keypad-digit" data-digit="${index + 1}" aria-label="${index + 1}">${index + 1}</button>`).join("")}<span></span><button data-action="keypad-digit" data-digit="0" aria-label="0">0</button><button data-action="keypad-backspace" aria-label="${copy.eraseDigit}">⌫</button></div>
-      <div class="keypad-submit">${renderSceneActions(scene.actions.filter((action) => action.kind === "submit-otp"), sceneText.actions)}</div>
-      <div class="phone-action-list">${renderSceneActions(scene.actions.filter((action) => action.kind !== "submit-otp"), sceneText.actions)}</div>
+      <div class="keypad-submit">${renderSceneActions(scene.actions.filter((action) => action.kind === "submit-otp"), sceneText.actions, session)}</div>
+      <div class="phone-action-list">${renderSceneActions(scene.actions.filter((action) => action.kind !== "submit-otp"), sceneText.actions, session)}</div>
     </section>`;
   }
   if (scene.view === "bank") {
-    return `<section class="bank-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h2 id="phone-scene-title">${escapeHtml(text.bankName)}</h2></div></div>
-      <article class="practice-account"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.pack.text.startingBalance}</strong><small>${copy.simulation} · fictional account</small></article>
+    return `<section class="phone-detail-screen bank-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h1 id="phone-scene-title">${escapeHtml(text.bankName)}</h1></div></div>
+      <article class="practice-account"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.meters.money}</strong><small>${copy.practiceTag} · fictional account</small></article>
       <article class="practice-card"><span>${escapeHtml(text.scenes.bank.messages["bank-card"].speaker)}</span><p>${escapeHtml(text.scenes.bank.messages["bank-card"].text)}</p><strong>${copy.cardNumber}: ${escapeHtml(text.cardNumber)}</strong></article>
       <div class="phone-action-list">${actionButtons}</div>
     </section>`;
   }
   if (scene.view === "debit-sequence") {
-    return `<section class="debit-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h2 id="phone-scene-title">${escapeHtml(text.bankName)} · ${copy.simulation}</h2></div></div>
-      <article class="balance-drop"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.sequenceBalance}</strong><div class="balance-track"><span style="width:${session.sequenceBalance}%"></span></div></article>
+    return `<section class="phone-detail-screen debit-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h1 id="phone-scene-title">${escapeHtml(text.bankName)}</h1></div></div>
+      <article class="balance-drop" data-terminal="${session.meters.money === 0 ? "true" : "false"}"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.sequenceBalance}</strong><div class="balance-track"><span style="width:${session.sequenceBalance}%"></span></div></article>
       <div class="message-list sequence-feed" id="sequence-feed" aria-live="polite">${messageFeed}</div>
     </section>`;
   }
   return renderOutcomeBody(session, copy, messageFeed);
 }
 
-function renderSceneActions(actions: Array<{ id: string; kind: string }>, labels: Record<string, string>): string {
+function renderSceneActions(actions: SceneAction[], labels: Record<string, string>, session: LevelSession): string {
   return actions.map((action) => {
-    const kindClass = action.kind === "hang-up" || action.kind === "decline-call" ? " action-danger" : action.kind === "accept-call" ? " action-accept" : "";
-    return `<button class="device-action${kindClass}" data-action="game-action" data-action-id="${escapeHtml(action.id)}">${escapeHtml(labels[action.id])}</button>`;
+    if (action.once && session.actions.includes(action.id)) return "";
+    if (action.kind === "rewind" && (!session.rewindSnapshot || session.rewindUsed)) return "";
+    const kindClass = action.kind === "hang-up" || action.kind === "decline-call" ? " action-danger" : action.kind === "accept-call" ? " action-accept" : action.kind === "rewind" ? " action-rewind" : "";
+    const icon = action.kind === "accept-call" || action.kind === "call-card" || action.kind === "decline-call" || action.kind === "hang-up" ? "☎" : action.kind === "navigate" && action.id.includes("sms") ? "✉" : action.kind === "report" ? "⚑" : action.kind === "rewind" ? "↶" : action.kind === "argue" ? "…" : "▣";
+    const circle = action.kind === "accept-call" || action.kind === "decline-call" || action.kind === "hang-up";
+    return `<button class="device-action action-${escapeHtml(action.kind)}${kindClass}${circle ? " is-round-action" : ""}" data-action="game-action" data-action-id="${escapeHtml(action.id)}" aria-label="${escapeHtml(labels[action.id])}"><span class="action-icon" aria-hidden="true">${icon}</span><span class="action-label">${escapeHtml(labels[action.id])}</span></button>`;
   }).join("");
 }
 
@@ -326,10 +362,12 @@ function renderOutcomeBody(session: LevelSession, copy: Copy, messageFeed: strin
   const starsEarned = starsFor(session);
   const stars = [1, 2, 3].map((star) => star <= starsEarned ? "★" : "☆").join(" ");
   const sceneText = text.scenes[scene.id];
-  const actionButtons = renderSceneActions(scene.actions, sceneText.actions);
+  const actionButtons = renderSceneActions(scene.actions, sceneText.actions, session);
+  const bestScore = Math.max(bestScoreByLevel[session.pack.definition.id] ?? 0, session.score);
   return `<section class="outcome-screen outcome-${escapeHtml(scene.ending?.kind ?? "safe")}" aria-live="polite">
     <div class="outcome-burst" aria-hidden="true">✦</div><p class="phone-eyebrow">${copy.resultScore}</p>
     <strong class="final-score">${session.score}</strong>
+    <small class="best-score-label">${copy.bestScore}: ${bestScore}</small>
     <div class="outcome-stars" aria-label="${starsEarned} ${copy.star}">${stars}</div>
     <div class="outcome-lines">${messageFeed}</div>
     <button class="scam-flip${scamCardOpen ? " is-open" : ""}" data-action="flip-card" aria-label="${copy.flipCard}" aria-pressed="${scamCardOpen}">
@@ -378,7 +416,8 @@ function startGameTicker(): void {
     const previousSceneId = activeSession.sceneId;
     activeSession = advanceSession(activeSession);
     if (previousSceneId !== activeSession.sceneId) {
-      scamCardOpen = Boolean(currentScene(activeSession).ending);
+      scamCardOpen = false;
+      rememberEnding(activeSession);
       render();
       return;
     }
@@ -386,16 +425,32 @@ function startGameTicker(): void {
   }, 250);
 }
 
+function rememberEnding(session: LevelSession): void {
+  if (!currentScene(session).ending) return;
+  const levelId = session.pack.definition.id;
+  earnedStarsByLevel[levelId] = Math.max(earnedStarsByLevel[levelId] ?? 0, starsFor(session));
+  bestScoreByLevel[levelId] = Math.max(bestScoreByLevel[levelId] ?? 0, session.score);
+}
+
 function syncTimedPhone(): void {
   if (!activeSession) return;
   const scene = currentScene(activeSession);
   const now = Date.now();
-  if (activeSession.callStartedAt !== null && activeSession.callStoppedAt === null) {
+  if (callIsLive(activeSession) && activeSession.callStartedAt !== null) {
     const remaining = Math.max(0, activeSession.pack.definition.callDurationSeconds - callElapsedSeconds(activeSession, now));
     const timeValue = root.querySelector<HTMLElement>("#time-left");
     const timerFill = root.querySelector<HTMLElement>("#timer-fill");
     if (timeValue) timeValue.textContent = String(remaining);
     if (timerFill) timerFill.style.width = `${(remaining / activeSession.pack.definition.callDurationSeconds) * 100}%`;
+  }
+  const meterLabels = { money: uiCopy[language].money, data: uiCopy[language].personalData, peace: uiCopy[language].peaceOfMind };
+  for (const meter of ["money", "data", "peace"] as const) {
+    const card = root.querySelector<HTMLElement>(`[data-meter="${meter}"]`);
+    const valueNode = root.querySelector<HTMLElement>(`[data-meter-value="${meter}"]`);
+    const fillNode = root.querySelector<HTMLElement>(`[data-meter-fill="${meter}"]`);
+    if (card) card.setAttribute("aria-label", `${meterLabels[meter]} ${activeSession.meters[meter]} of 100`);
+    if (valueNode) valueNode.textContent = String(activeSession.meters[meter]);
+    if (fillNode) fillNode.style.width = `${activeSession.meters[meter]}%`;
   }
   if (scene.view === "call") {
     const feed = root.querySelector<HTMLElement>("#call-feed");
@@ -450,6 +505,30 @@ function playCallFeedback(): void {
   if ("vibrate" in navigator) navigator.vibrate([100, 45, 100]);
 }
 
+function bindSettingsEvents(): void {
+  root.querySelector<HTMLElement>(".settings-backdrop")?.addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) {
+      settingsOpen = false;
+      render();
+    }
+  });
+  root.querySelector<HTMLSelectElement>("[data-setting='language']")?.addEventListener("change", (event) => {
+    const value = (event.currentTarget as HTMLSelectElement).value;
+    language = value === "hi" ? "hi" : "en";
+    savePreference("cyber-kavach-language", language);
+    render();
+  });
+  root.querySelector<HTMLButtonElement>("[data-action='close-settings']")?.addEventListener("click", () => {
+    settingsOpen = false;
+    render();
+  });
+  root.querySelector<HTMLButtonElement>("[data-action='settings-sound']")?.addEventListener("click", () => {
+    soundMuted = !soundMuted;
+    savePreference("cyber-kavach-sound-muted", String(soundMuted));
+    render();
+  });
+}
+
 function bindEvents(): void {
   root.querySelector<HTMLElement>(".settings-backdrop")?.addEventListener("click", (event) => {
     if (event.target === event.currentTarget) {
@@ -478,37 +557,32 @@ function bindEvents(): void {
         savePreference("cyber-kavach-sound-muted", String(soundMuted));
         render();
       } else if (action === "play") {
-        notice = "";
         currentScreen = "hero-select";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "select-hero") {
         selectedHero = button.dataset.hero as Hero;
         savePreference("cyber-kavach-hero", selectedHero);
-        notice = "";
         render();
       } else if (action === "continue") {
-        if (!selectedHero) {
-          notice = uiCopy[language].selectHeroError;
-          render();
-          root.querySelector(".inline-notice")?.scrollIntoView({ block: "nearest" });
-          return;
-        }
-        notice = "";
+        if (!selectedHero) return;
         currentScreen = "map";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "change-hero") {
         stopGameTicker();
         activeSession = null;
-        notice = "";
         currentScreen = "hero-select";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "previous-chapter" || action === "next-chapter") {
+        const direction = action === "next-chapter" ? 1 : -1;
+        currentChapterIndex = Math.max(0, Math.min(chapters.length - 1, currentChapterIndex + direction));
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "home") {
         stopGameTicker();
         activeSession = null;
-        notice = "";
         settingsOpen = false;
         currentScreen = "home";
         render();
@@ -519,10 +593,9 @@ function bindEvents(): void {
         const scene = currentScene(activeSession);
         const selectedAction = scene.actions.find((item) => item.id === button.dataset.actionId);
         if (selectedAction && (selectedAction.kind === "accept-call" || selectedAction.kind === "decline-call")) playCallFeedback();
-        const wasEnding = Boolean(scene.ending);
+        rememberEnding(activeSession);
         activeSession = performAction(activeSession, button.dataset.actionId ?? "");
-        if (wasEnding) scamCardOpen = false;
-        else scamCardOpen = Boolean(currentScene(activeSession).ending);
+        scamCardOpen = false;
         currentScreen = "level";
         render();
         startGameTicker();
@@ -546,6 +619,11 @@ function bindEvents(): void {
         savePreference("cyber-kavach-sound-muted", String(soundMuted));
         render();
       } else if (action === "back-to-map") {
+        if (activeSession && currentScene(activeSession).ending) {
+          const levelId = activeSession.pack.definition.id;
+          rememberEnding(activeSession);
+          currentChapterIndex = Math.max(0, chapters.findIndex((chapter) => chapter.levels.some((level) => level.id === levelId)));
+        }
         stopGameTicker();
         activeSession = null;
         currentScreen = "map";
@@ -564,3 +642,8 @@ window.addEventListener("keydown", (event) => {
 });
 
 render();
+
+document.addEventListener("visibilitychange", () => {
+  if (!activeSession || currentScreen !== "level") return;
+  activeSession = document.hidden ? pauseCall(activeSession) : resumeCall(activeSession);
+});

@@ -4,10 +4,13 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** 2
 - **Last completed step:** 1 (approved by Owner)
-- **Next action:** Owner playtests the action-led Level 1 before approving Step 2
-- **Open bugs:** Step 2 remains unapproved until an unbriefed player can follow the phone actions, feel the timer pressure and ask to replay
-- **Decisions changed since v1:** Step 2 now uses action-led phone play, short post-play feedback and varied live-call replays
-- **Screen 2 update:** hero selection redesign is ready for Owner review; build-step approval markers are unchanged
+- **Current milestone:** Shared gameplay engine + Level 1, following Owner-approved Revision 3
+- **Next action:** Complete the unbriefed-player acceptance test and resolve the one-star route proposal. Do not tick Step 2 until the Owner approves it.
+- **Open bugs:** Owner reports that Level 1 passed a manual playtest. Confirm whether that player was unbriefed and asked to replay; the one-star route also needs Owner/Designer approval. Best progress is session-only until the save-progress milestone.
+- **Approval note:** Revision 3 design is approved. This does not change the approval state of Step 2 or any existing home/map edits.
+- **Design source note:** The detailed Revision 3 Level 1–10 specification was approved in chat but is not yet fully copied into this file. The shared rules and Level 1 implementation decisions below are recorded; persist the full approved level flows before building Levels 2–10.
+- **Screen 2 update:** hero selection remains as designed; build-step approval markers are unchanged.
+- **Level map update:** the winding chapter journey remains as designed; build-step approval markers are unchanged.
 
 To resume with a new agent, share the whole project folder and say: "Read GAME_DESIGN.md. I am on Step N."
 
@@ -54,11 +57,30 @@ The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bou
 - Give the player a clear action at every moment, including a way to end a simulated call.
 - Start sound and vibration only after a player gesture. Provide a mute control and respect reduced-motion settings.
 
+### Owner-approved Revision 3 rules for Levels 1–10
+- Reset Money, Personal Data and Peace of Mind to 100 at the start of each level. Meters do not carry between levels.
+- If any meter reaches zero, lock further gameplay actions and show the level's terminal outcome. Keep the one-per-run Rewind action available when that level provides it.
+- A two-tap unsafe interaction counts as one unsafe action for the unsafe-action point penalty.
+- Shared scoring for Levels 1–5 and 7–10: +10 for each distinct spotted clue (up to 30 clue points), +25 for a safe action, +20 for verification, +25 for a correct simulated report, and -20 for an unsafe action or -10 for an incorrect report. Clamp the score to 0–100.
+- Level 6 uses its special classification scoring: +10 for each correctly classified message, +5 for each valid red flag (up to 30), +20 for correct reporting, -15 for a false positive, -10 for a missed fraudulent message and -20 for an unsafe action. Clamp the score to 0–100.
+- Level 6 three-star acceptance is strict: classify all six messages correctly, keep Money and Data at 100, report all three fraudulent messages, leave all genuine messages unreported, and take no unsafe actions.
+- Timers use active play time. Pause them when the app is backgrounded or settings are open; resume when play resumes. A timeout follows the level's explicit JSON outcome.
+- Allow one Rewind per run. Restore the state at the rewound decision, including meters and score; keep clues already spotted. Replay starts a new run and selects the next dialogue/timing variant while retaining the best score and stars for the level. Durable saving belongs to the progress-saving milestone.
+
+### Level 1 approved flow and acceptance details
+- Start with a fictional incoming call. The player may decline, accept, hang up at any point, open the SMS, read the fake OTP, use the practice keypad, open the fictional bank app, or return to the live call. Caller dialogue and timing vary across three replay variants.
+- The 45-second timer starts on Accept, follows the player through the simulated phone, and pauses while the app is backgrounded. If it expires, the simulated call ends safely and the player may continue to verify/report.
+- Arguing is one optional action: it reduces Peace of Mind by 15, shows a short caller reply, and returns the player to the call with the other phone actions available.
+- Sharing the game's fake OTP starts this exact sequence: first simulated debit alert and Money 100→70; second debit alert and Money 70→0; villain celebration; terminal loss outcome; Rewind remains available. Rewind restores the state before OTP submission, keeps spotted clues and can be used once.
+- Hang up/decline protects the practice balance and earns up to two stars. For three stars, hang up, call the fictional number printed on the practice card, then use the simulated report action. No call or report leaves the game.
+- The scam card is shown after an ending and opens only when tapped. Post-play copy stays to two short lines at most.
+
 **Meters:** Money, Personal Data, Peace of Mind.
 **Stars:** 1 = survived, 2 = protected money and data, 3 = also reported correctly.
 **Ranks:** Naya User, Satark Nagrik, Cyber Rakshak, Cyber Guru.
 
-## 5. Levels (30)
+## 5. Earlier 30-level concept inventory
+This table predates the Owner-approved Revision 3 blueprint for Levels 1–10. Treat it as a legacy concept list, not as the implementation specification. Do not implement Levels 2–10 until their complete approved Revision 3 scene flows are persisted in this document.
 Tricks used by scammers: Greed, Fear, Urgency, Trust, Curiosity, Sympathy.
 
 | # | Level | Trick | Wrong step leads to | Safe action |
@@ -130,8 +152,9 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 - Render the title `CYBER KAVACH`, the subtitle `Learn to protect your digital world`, the PLAY button and the settings gear as HTML and CSS over the artwork.
 - PLAY opens Sharma ji and Sunita ji selection, then the level map.
 - Settings provide sound on/off and English/Hindi selection. Store those preferences on the device only.
-- Keep the home motion gentle: a soft shield glow and a slow red-thread pulse. Turn both off for reduced-motion preferences.
-- At 360px wide, keep both heroes' faces and all interface text visible.
+- Keep the home motion gentle: use only a very slow, faint shield glow. The red threads are already in the artwork; do not draw or animate another set. Turn the glow off for reduced-motion preferences.
+- Keep the title and PLAY button smaller, lighter in weight and shadow, and visually integrated with the artwork.
+- Fit the artwork without cropping either character. At 360px wide, keep both heroes' faces and all interface text visible.
 
 ### Hero selection screen design
 - Use a warm cream-to-deep-blue vertical gradient, with a back arrow and settings gear above the centered, outlined cream-gold heading “Who will you play as?”
@@ -140,19 +163,25 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 - Keep CONTINUE disabled until a hero is chosen. Preserve the hero choice and English/Hindi setting locally, then open the level map.
 - Keep the figures, heads, phones and controls visible without scrolling on a normal phone. Use native buttons with visible focus and pressed state for keyboard and screen-reader support.
 
+### Level map journey design
+- Show one chapter at a time on the same cream-to-deep-blue palette as hero selection, with gold chapter arrows and a winding path of round level markers.
+- The current level glows and shows the chosen Sharma ji or Sunita ji figure. Locked levels use a clear padlock icon. Show up to three earned stars under each level.
+- Remove the old map header and footer. Keep compact back and settings controls, and make chapter arrows usable with keyboard and screen readers.
+- Prioritize a 360px phone layout, then scale the same trail for desktop. Until the save-progress step is built, earned stars stay visible only for the current visit.
+
 ## 9. Build steps
 Mark `[x]` only after the Owner has tested and approved.
 
-- [x] **Step 1. Skeleton.** Project setup, home screen, hero choice, level map. *Test:* opens on phone; only Level 1 is unlocked.
-- [ ] **Step 2. Level engine + Level 1.** Action-led simulated phone, JSON scene flow, call timer, consequences, score, stars and replay. *Test:* an unbriefed player can act, feels the pressure and asks to replay.
-- [ ] **Step 3. Save progress, scam cards.** *Test:* close and reopen; progress stays.
-- [ ] **Step 4. Levels 2 to 6**, including red flag hunt and mixed inbox. *Test:* finish Chapter A.
-- [ ] **Step 5. Polish and Hindi.** Language switch, sound toggle, large text. *Test:* a family member plays without help.
-- [ ] **Step 6. Levels 7 to 12**, pressure timer.
-- [ ] **Step 7. Levels 13 to 18.**
-- [ ] **Step 8. Levels 19 to 24.**
-- [ ] **Step 9. Levels 25 to 30**, Golden Hour, evidence locker, mock complaint.
-- [ ] **Step 10. Release.** Offline install, fact check, accessibility check, hosting.
+- [x] **Step 1. Foundation.** Project setup, home screen, hero choice and level map. Owner approved.
+- [ ] **Step 2. Shared engine + Level 1.** Action-led phone, JSON scenes, timer, meters, scoring, rewind, replay and scam card. *Owner playtest:* a first-time player knows what to tap, feels pressure and asks to replay.
+- [ ] **Step 3. Levels 2–5.** Build each approved distinct flow with the shared engine. *Test:* play every safe and unsafe route in each level.
+- [ ] **Step 4. Level 6 boss round.** Mixed inbox classification, unsafe interactions, false-positive and missed-message scoring. *Test:* all classification/reporting score cases, including strict three-star acceptance.
+- [ ] **Step 5. Levels 7–10.** Build each approved distinct flow with the shared engine. *Test:* play every safe and unsafe route in each level.
+- [ ] **Step 6. Progression and local saving.** Preserve best scores, stars, unlocks and scam cards on-device. *Test:* close and reopen; progress remains.
+- [ ] **Step 7. English/Hindi and accessibility polish.** Complete both languages, keyboard/screen-reader states, contrast and reduced motion. *Test:* a family member can play without help.
+- [ ] **Step 8. Mobile and desktop layout pass.** Check 360px phone, larger phones and computer layouts. *Test:* no clipped controls or text; touch targets remain usable.
+- [ ] **Step 9. Integration and game review.** Check progression, replay, timers, meters, reports and all endings across Levels 1–10. *Test:* complete all routes without broken navigation.
+- [ ] **Step 10. Release readiness.** Offline behavior, content fact check, accessibility review and hosting. *Test:* release checklist passes.
 
 ## 10. Later ideas
 Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional languages, voice narration, new scam packs.
@@ -161,3 +190,5 @@ Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional 
 - v1 (31 Dec 2026): first design.
 - 31 Dec 2026: finalized the responsive illustrated home screen and its navigation, settings and motion rules. Step 2 approval status is unchanged.
 - 31 Dec 2026: redesigned hero selection with transparent replaceable figures, accessible card selection and saved hero choice. Build-step approval statuses are unchanged.
+- 31 Dec 2026: replaced the multi-chapter level list with a responsive winding chapter trail, chapter navigation, a selected-hero marker, explicit locks and in-visit star display. Build-step approval statuses are unchanged.
+- Owner approved Revision 3 for the Levels 1–10 design. Updated shared meter, scoring, timer, rewind and progression rules and the implementation milestones. Step 2 remains unapproved pending Owner playtest.

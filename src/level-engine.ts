@@ -3,8 +3,8 @@ import type { Language } from "./content/ui-copy";
 export type Channel = "sms" | "chat" | "call" | "app" | "email";
 export type MeterName = "money" | "data" | "peace";
 export type Meters = Record<MeterName, number>;
-export type SceneView = "ringing" | "call" | "sms" | "keypad" | "bank" | "debit-sequence" | "outcome";
-export type ActionKind = "accept-call" | "decline-call" | "navigate" | "hang-up" | "call-card" | "report" | "submit-otp";
+export type SceneView = "ringing" | "call" | "reply" | "sms" | "keypad" | "bank" | "debit-sequence" | "outcome";
+export type ActionKind = "accept-call" | "decline-call" | "navigate" | "argue" | "hang-up" | "call-card" | "report" | "submit-otp" | "rewind";
 export type StarRequirement = "survived" | "moneySafe" | "dataSafe" | "reported";
 
 export interface MessageReference {
@@ -22,6 +22,15 @@ export interface SceneAction {
   nextSceneId?: string;
   score?: number;
   qualifiers?: string[];
+  effects?: Partial<Meters>;
+  once?: boolean;
+}
+
+export interface SceneTimeout {
+  nextSceneId: string;
+  score?: number;
+  qualifiers?: string[];
+  effects?: Partial<Meters>;
 }
 
 export interface LevelScene {
@@ -30,13 +39,14 @@ export interface LevelScene {
   channel: Channel;
   messages: MessageReference[];
   actions: SceneAction[];
+  timeout?: SceneTimeout;
   timelineVariants?: Array<{
     id: string;
     events: Array<{ atSecond: number; messageId: string }>;
   }>;
   sequence?: {
     durationMs: number;
-    events: Array<{ afterMs: number; messageId: string; balance?: number }>;
+    events: Array<{ id: string; afterMs: number; messageId: string; balance?: number; effects?: Partial<Meters> }>;
   };
   completeNextSceneId?: string;
   ending?: { kind: string; qualifiers: string[]; rewindAvailable: boolean };
@@ -82,15 +92,33 @@ export interface LevelSession {
   variantIndex: number;
   callStartedAt: number | null;
   callStoppedAt: number | null;
+  callAccepted: boolean;
+  callElapsedMs: number;
+  callPausedAt: number | null;
   sceneEnteredAt: number;
   enteredOtp: string;
   otpError: boolean;
   sequenceBalance: number;
+  sequenceAppliedIds: string[];
+  rewindUsed: boolean;
+  rewindSnapshot: DecisionSnapshot | null;
+}
+
+export interface DecisionSnapshot {
+  sceneId: string;
+  meters: Meters;
+  score: number;
+  actions: string[];
+  qualifiers: string[];
+  enteredOtp: string;
+  callAccepted: boolean;
+  callElapsedMs: number;
+  sequenceBalance: number;
 }
 
 const channels = new Set<Channel>(["sms", "chat", "call", "app", "email"]);
-const views = new Set<SceneView>(["ringing", "call", "sms", "keypad", "bank", "debit-sequence", "outcome"]);
-const actionKinds = new Set<ActionKind>(["accept-call", "decline-call", "navigate", "hang-up", "call-card", "report", "submit-otp"]);
+const views = new Set<SceneView>(["ringing", "call", "reply", "sms", "keypad", "bank", "debit-sequence", "outcome"]);
+const actionKinds = new Set<ActionKind>(["accept-call", "decline-call", "navigate", "argue", "hang-up", "call-card", "report", "submit-otp", "rewind"]);
 const requirements = new Set<StarRequirement>(["survived", "moneySafe", "dataSafe", "reported"]);
 const meterNames: MeterName[] = ["money", "data", "peace"];
 
@@ -113,6 +141,15 @@ function string(value: unknown, file: string, location: string): string {
 function finite(value: unknown, file: string, location: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) fail(file, location, "must be a finite number.");
   return value;
+}
+function validateEffects(value: unknown, file: string, location: string): Partial<Meters> {
+  const effectRecord = record(value, file, location);
+  const effects: Partial<Meters> = {};
+  for (const [key, amount] of Object.entries(effectRecord)) {
+    if (!meterNames.includes(key as MeterName)) fail(file, `${location}.${key}`, "is not a supported meter.");
+    effects[key as MeterName] = finite(amount, file, `${location}.${key}`);
+  }
+  return effects;
 }
 
 async function readJson(path: string): Promise<unknown> {
@@ -172,7 +209,17 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
       if (action.nextSceneId !== undefined) string(action.nextSceneId, file, `${actionPath}.nextSceneId`);
       if (action.score !== undefined) finite(action.score, file, `${actionPath}.score`);
       if (action.qualifiers !== undefined) array(action.qualifiers, file, `${actionPath}.qualifiers`).forEach((item, index) => string(item, file, `${actionPath}.qualifiers[${index}]`));
+      if (action.effects !== undefined) validateEffects(action.effects, file, `${actionPath}.effects`);
+      if (action.once !== undefined && typeof action.once !== "boolean") fail(file, `${actionPath}.once`, "must be true or false.");
     });
+
+    if (scene.timeout !== undefined) {
+      const timeout = record(scene.timeout, file, `${scenePath}.timeout`);
+      string(timeout.nextSceneId, file, `${scenePath}.timeout.nextSceneId`);
+      if (timeout.score !== undefined) finite(timeout.score, file, `${scenePath}.timeout.score`);
+      if (timeout.qualifiers !== undefined) array(timeout.qualifiers, file, `${scenePath}.timeout.qualifiers`).forEach((item, index) => string(item, file, `${scenePath}.timeout.qualifiers[${index}]`));
+      if (timeout.effects !== undefined) validateEffects(timeout.effects, file, `${scenePath}.timeout.effects`);
+    }
 
     if (scene.timelineVariants !== undefined) {
       array(scene.timelineVariants, file, `${scenePath}.timelineVariants`).forEach((variantValue, variantIndex) => {
@@ -192,8 +239,9 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
       array(sequence.events, file, `${scenePath}.sequence.events`).forEach((eventValue, eventIndex) => {
         const eventPath = `${scenePath}.sequence.events[${eventIndex}]`;
         const event = record(eventValue, file, eventPath);
-        finite(event.afterMs, file, `${eventPath}.afterMs`); string(event.messageId, file, `${eventPath}.messageId`);
+        string(event.id, file, `${eventPath}.id`); finite(event.afterMs, file, `${eventPath}.afterMs`); string(event.messageId, file, `${eventPath}.messageId`);
         if (event.balance !== undefined) finite(event.balance, file, `${eventPath}.balance`);
+        if (event.effects !== undefined) validateEffects(event.effects, file, `${eventPath}.effects`);
       });
       string(scene.completeNextSceneId, file, `${scenePath}.completeNextSceneId`);
     }
@@ -211,7 +259,9 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
       const action = record(actionValue, file, "scene.action");
       return action.nextSceneId === undefined ? [] : [string(action.nextSceneId, file, "scene.action.nextSceneId")];
     });
-    return scene.completeNextSceneId === undefined ? actionTargets : [...actionTargets, string(scene.completeNextSceneId, file, "scene.completeNextSceneId")];
+    const sequenceTarget = scene.completeNextSceneId === undefined ? [] : [string(scene.completeNextSceneId, file, "scene.completeNextSceneId")];
+    const timeoutTarget = scene.timeout === undefined ? [] : [string(record(scene.timeout, file, "scene.timeout").nextSceneId, file, "scene.timeout.nextSceneId")];
+    return [...actionTargets, ...sequenceTarget, ...timeoutTarget];
   });
   for (const destination of destinations) if (!sceneIds.has(destination)) fail(file, "scene transition", `does not match a scene id: "${destination}".`);
 
@@ -294,8 +344,9 @@ export function startSession(pack: LevelPack, attempt = 1, now = Date.now()): Le
     pack, sceneId: pack.definition.startSceneId, meters: { ...pack.definition.initialMeters },
     score: 0, actions: [], qualifiers: [], foundClues: [], attempt,
     variantIndex: Math.max(0, (attempt - 1) % variantCount),
-    callStartedAt: null, callStoppedAt: null, sceneEnteredAt: now,
-    enteredOtp: "", otpError: false, sequenceBalance: pack.text.startingBalance
+    callStartedAt: null, callStoppedAt: null, callAccepted: false, callElapsedMs: 0, callPausedAt: null, sceneEnteredAt: now,
+    enteredOtp: "", otpError: false, sequenceBalance: pack.text.startingBalance,
+    sequenceAppliedIds: [], rewindUsed: false, rewindSnapshot: null
   };
 }
 
@@ -311,22 +362,80 @@ export function currentVariant(session: LevelSession) {
 }
 
 export function callElapsedSeconds(session: LevelSession, now = Date.now()): number {
-  if (session.callStartedAt === null) return 0;
-  const endedAt = session.callStoppedAt ?? now;
-  return Math.max(0, Math.floor((endedAt - session.callStartedAt) / 1000));
+  if (!session.callAccepted) return 0;
+  const activeSegmentMs = session.callStartedAt === null ? 0 : Math.max(0, (session.callStoppedAt ?? session.callPausedAt ?? now) - session.callStartedAt);
+  return Math.max(0, Math.floor((session.callElapsedMs + activeSegmentMs) / 1000));
+}
+
+export function callIsLive(session: LevelSession): boolean {
+  return session.callAccepted && session.callStoppedAt === null;
+}
+
+export function pauseCall(session: LevelSession, now = Date.now()): LevelSession {
+  if (!callIsLive(session) || session.callStartedAt === null) return session;
+  return {
+    ...session,
+    callElapsedMs: session.callElapsedMs + Math.max(0, now - session.callStartedAt),
+    callStartedAt: null,
+    callPausedAt: now
+  };
+}
+
+export function resumeCall(session: LevelSession, now = Date.now()): LevelSession {
+  if (!callIsLive(session) || session.callPausedAt === null) return session;
+  return { ...session, callStartedAt: now, callPausedAt: null };
+}
+
+function stopCall(session: LevelSession, now: number): LevelSession {
+  if (!callIsLive(session)) return session;
+  const elapsed = session.callStartedAt === null ? session.callElapsedMs : session.callElapsedMs + Math.max(0, now - session.callStartedAt);
+  return { ...session, callElapsedMs: elapsed, callStartedAt: null, callPausedAt: null, callStoppedAt: now };
+}
+
+function applyMeterEffects(meters: Meters, effects: Partial<Meters> | undefined): Meters {
+  if (!effects) return meters;
+  return {
+    money: Math.max(0, Math.min(100, meters.money + (effects.money ?? 0))),
+    data: Math.max(0, Math.min(100, meters.data + (effects.data ?? 0))),
+    peace: Math.max(0, Math.min(100, meters.peace + (effects.peace ?? 0)))
+  };
+}
+
+function addScore(score: number, change = 0): number {
+  return Math.max(0, Math.min(100, score + change));
 }
 
 export function advanceSession(session: LevelSession, now = Date.now()): LevelSession {
   const scene = currentScene(session);
-  if (scene.view !== "debit-sequence" || !scene.sequence) return session;
-  const elapsed = now - session.sceneEnteredAt;
-  const balanceEvent = [...scene.sequence.events].reverse().find((event) => event.afterMs <= elapsed && event.balance !== undefined);
-  const next = balanceEvent?.balance ?? session.pack.text.startingBalance;
-  if (elapsed >= scene.sequence.durationMs && scene.completeNextSceneId) {
-    return { ...session, sceneId: scene.completeNextSceneId, sceneEnteredAt: now, sequenceBalance: 0, meters: { ...session.meters, money: 0 } };
+  if (scene.view === "debit-sequence" && scene.sequence) {
+    const elapsed = now - session.sceneEnteredAt;
+    let next: LevelSession = session;
+    for (const event of scene.sequence.events) {
+      if (event.afterMs > elapsed || next.sequenceAppliedIds.includes(event.id)) continue;
+      next = {
+        ...next,
+        sequenceBalance: event.balance ?? next.sequenceBalance,
+        meters: applyMeterEffects(next.meters, event.effects),
+        sequenceAppliedIds: [...next.sequenceAppliedIds, event.id]
+      };
+    }
+    if (elapsed >= scene.sequence.durationMs && scene.completeNextSceneId) {
+      return moveTo(next, scene.completeNextSceneId, now);
+    }
+    return next;
   }
-  if (next === session.sequenceBalance) return session;
-  return { ...session, sequenceBalance: next };
+  const timedCall = session.pack.definition.scenes.find((item) => item.view === "call" && item.timeout);
+  if (timedCall?.timeout && currentScene(session).view !== "outcome" && callIsLive(session) && session.callStartedAt !== null && callElapsedSeconds(session, now) >= session.pack.definition.callDurationSeconds) {
+    const timeout = timedCall.timeout;
+    const stopped = stopCall(session, now);
+    return moveTo({
+      ...stopped,
+      meters: applyMeterEffects(stopped.meters, timeout.effects),
+      score: addScore(stopped.score, timeout.score),
+      qualifiers: [...new Set([...stopped.qualifiers, ...(timeout.qualifiers ?? [])])]
+    }, timeout.nextSceneId, now);
+  }
+  return session;
 }
 
 function moveTo(session: LevelSession, nextSceneId: string, now: number): LevelSession {
@@ -334,19 +443,25 @@ function moveTo(session: LevelSession, nextSceneId: string, now: number): LevelS
   return {
     ...session, sceneId: nextSceneId, sceneEnteredAt: now,
     sequenceBalance: nextScene?.view === "debit-sequence" ? session.pack.text.startingBalance : session.sequenceBalance,
-    enteredOtp: nextScene?.view === "keypad" ? session.enteredOtp : session.enteredOtp,
+    sequenceAppliedIds: nextScene?.view === "debit-sequence" ? [] : session.sequenceAppliedIds,
     otpError: false
   };
 }
 
 export function performAction(session: LevelSession, actionId: string, now = Date.now()): LevelSession {
+  const advanced = advanceSession(session, now);
+  if (advanced.sceneId !== session.sceneId) return advanced;
+  session = advanced;
   const scene = currentScene(session);
   const action = scene.actions.find((item) => item.id === actionId);
   if (!action) throw new Error(`Level ${session.pack.definition.id}: action "${actionId}" is not available in scene "${scene.id}".`);
+  if (action.once && session.actions.includes(action.id)) return session;
+  if (action.kind === "rewind") return rewindSession(session, now);
   let next: LevelSession = {
     ...session,
     actions: [...session.actions, action.id],
-    score: session.score + (action.score ?? 0),
+    score: addScore(session.score, action.score),
+    meters: applyMeterEffects(session.meters, action.effects),
     qualifiers: [...new Set([...session.qualifiers, ...(action.qualifiers ?? [])])]
   };
   if (action.kind === "submit-otp") return submitOtp(session, session.enteredOtp, now);
@@ -354,8 +469,8 @@ export function performAction(session: LevelSession, actionId: string, now = Dat
   if (scene.ending && action.nextSceneId === session.pack.definition.startSceneId) {
     return startSession(session.pack, session.attempt + 1, now);
   }
-  if (action.kind === "accept-call") next = { ...next, callStartedAt: now, callStoppedAt: null };
-  if (["decline-call", "hang-up", "call-card", "report"].includes(action.kind)) next = { ...next, callStoppedAt: now };
+  if (action.kind === "accept-call") next = { ...next, callStartedAt: now, callStoppedAt: null, callAccepted: true, callElapsedMs: 0, callPausedAt: null };
+  if (["decline-call", "hang-up", "call-card", "report"].includes(action.kind)) next = stopCall(next, now);
   return moveTo(next, action.nextSceneId, now);
 }
 
@@ -371,13 +486,44 @@ export function submitOtp(session: LevelSession, entered = session.enteredOtp, n
   if (scene.view !== "keypad") return session;
   const action = scene.actions.find((item) => item.kind === "submit-otp");
   if (entered !== session.pack.text.fakeOtp || !action?.nextSceneId) return { ...session, otpError: true };
-  const next = { ...session, actions: [...session.actions, action.id], score: session.score + (action.score ?? 0) };
-  return moveTo(next, action.nextSceneId, now);
+  const snapshot: DecisionSnapshot = {
+    sceneId: session.sceneId, meters: { ...session.meters }, score: session.score,
+    actions: [...session.actions], qualifiers: [...session.qualifiers], enteredOtp: session.enteredOtp,
+    callAccepted: session.callAccepted, callElapsedMs: callElapsedSeconds(session, now) * 1000,
+    sequenceBalance: session.sequenceBalance
+  };
+  const next = stopCall({ ...session, actions: [...session.actions, action.id], score: addScore(session.score, action.score), rewindSnapshot: snapshot }, now);
+  return advanceSession(moveTo(next, action.nextSceneId, now), now);
+}
+
+export function rewindSession(session: LevelSession, now = Date.now()): LevelSession {
+  const snapshot = session.rewindSnapshot;
+  if (!snapshot || session.rewindUsed) return session;
+  return {
+    ...session,
+    sceneId: snapshot.sceneId,
+    sceneEnteredAt: now,
+    meters: { ...snapshot.meters },
+    score: snapshot.score,
+    actions: [...snapshot.actions],
+    qualifiers: [...snapshot.qualifiers],
+    enteredOtp: snapshot.enteredOtp,
+    otpError: false,
+    callAccepted: snapshot.callAccepted,
+    callElapsedMs: snapshot.callElapsedMs,
+    callStartedAt: snapshot.callAccepted ? now : null,
+    callStoppedAt: null,
+    callPausedAt: null,
+    sequenceBalance: snapshot.sequenceBalance,
+    sequenceAppliedIds: [],
+    rewindUsed: true,
+    rewindSnapshot: null
+  };
 }
 
 export function spotClue(session: LevelSession, flagKey: string): LevelSession {
   if (!session.pack.definition.redFlagKeys.includes(flagKey) || session.foundClues.includes(flagKey)) return session;
-  return { ...session, foundClues: [...session.foundClues, flagKey], score: session.score + session.pack.definition.clueBonus };
+  return { ...session, foundClues: [...session.foundClues, flagKey], score: addScore(session.score, session.pack.definition.clueBonus) };
 }
 
 export function sceneMessages(session: LevelSession, now = Date.now()): MessageReference[] {

@@ -43,9 +43,14 @@ export const uiCopy = {
     returnHome: "Back to start",
     mapNote: "More levels open as you learn.",
     chapter: "Chapter",
+    chapterNavigation: "Choose a chapter",
+    previousChapter: "Previous chapter",
+    nextChapter: "Next chapter",
+    levelsInChapter: "Levels in this chapter",
     selectHeroError: "Choose a hero to continue.",
     practicePhone: "Practice phone",
     simulatedOnly: "Simulation only · no real calls or messages",
+    practiceTag: "Practice",
     channelCall: "Call",
     channelSms: "SMS",
     channelChat: "Chat",
@@ -86,7 +91,8 @@ export const uiCopy = {
     muteSound: "Mute sound",
     unmuteSound: "Turn sound on",
     reportPracticeOnly: "Practice only · nothing is sent",
-    resultScore: "Final score"
+    resultScore: "Final score",
+    bestScore: "Best score"
   },
   hi: {
     brand: "साइबर कवच",
@@ -131,9 +137,14 @@ export const uiCopy = {
     returnHome: "शुरुआत पर जाएँ",
     mapNote: "सीखते हुए और लेवल खुलेंगे।",
     chapter: "अध्याय",
+    chapterNavigation: "अध्याय चुनें",
+    previousChapter: "पिछला अध्याय",
+    nextChapter: "अगला अध्याय",
+    levelsInChapter: "इस अध्याय के लेवल",
     selectHeroError: "आगे बढ़ने के लिए एक किरदार चुनें।",
     practicePhone: "अभ्यास वाला फ़ोन",
     simulatedOnly: "सिर्फ़ अभ्यास · असली कॉल या संदेश नहीं",
+    practiceTag: "अभ्यास",
     channelCall: "कॉल",
     channelSms: "एसएमएस",
     channelChat: "चैट",
@@ -174,7 +185,8 @@ export const uiCopy = {
     muteSound: "आवाज़ बंद करें",
     unmuteSound: "आवाज़ चालू करें",
     reportPracticeOnly: "सिर्फ़ अभ्यास · कुछ भेजा नहीं जाएगा",
-    resultScore: "अंतिम स्कोर"
+    resultScore: "अंतिम स्कोर",
+    bestScore: "सबसे अच्छा स्कोर"
   }
 } as const;
 
