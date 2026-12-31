@@ -1,8 +1,8 @@
 // Interface copy lives outside the screen code so another language can be added cleanly.
 export const uiCopy = {
   en: {
-    brand: "Cyber Kavach",
-    landingTitle: "CYBER KAVACH",
+    brand: "Cyberly",
+    landingTitle: "CYBERLY",
     landingSubtitle: "Learn to protect your digital world",
     play: "PLAY",
     settingsTitle: "Settings",
@@ -103,8 +103,8 @@ export const uiCopy = {
     savedCardUnavailable: "This card’s level data is not available yet."
   },
   hi: {
-    brand: "साइबर कवच",
-    landingTitle: "CYBER KAVACH",
+    brand: "साइबरली",
+    landingTitle: "CYBERLY",
     landingSubtitle: "अपने डिजिटल संसार की रक्षा करना सीखें",
     play: "खेलें",
     settingsTitle: "सेटिंग्स",

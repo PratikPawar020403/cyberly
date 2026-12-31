@@ -1,4 +1,4 @@
-# Cyber Kavach: Game Design and Build Tracker
+# Cyberly: Game Design and Build Tracker
 *(Working title. Single source of truth for the Owner, the Designer AI and any Coding Agent.)*
 
 ## 0. HANDOFF STATUS (read first, update after every step)
@@ -150,7 +150,7 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 
 ### Final home screen design
 - `home_reference.png` is the visual target. Use `home_wide.png` as the wide-screen artwork and `home_phone.png` on phones; ship compressed WebP copies for the app.
-- Render the title `CYBER KAVACH`, the subtitle `Learn to protect your digital world`, the PLAY button and the settings gear as HTML and CSS over the artwork.
+- Render the title `CYBERLY`, the subtitle `Learn to protect your digital world`, the PLAY button and the settings gear as HTML and CSS over the artwork.
 - PLAY opens Sharma ji and Sunita ji selection, then the level map.
 - Settings provide sound on/off and English/Hindi selection. Store those preferences on the device only.
 - Keep the home motion gentle: use only a very slow, faint shield glow. The red threads are already in the artwork; do not draw or animate another set. Turn the glow off for reduced-motion preferences.
