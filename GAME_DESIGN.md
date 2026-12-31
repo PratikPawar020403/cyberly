@@ -7,6 +7,7 @@
 - **Next action:** Owner playtests the action-led Level 1 before approving Step 2
 - **Open bugs:** Step 2 remains unapproved until an unbriefed player can follow the phone actions, feel the timer pressure and ask to replay
 - **Decisions changed since v1:** Step 2 now uses action-led phone play, short post-play feedback and varied live-call replays
+- **Screen 2 update:** hero selection redesign is ready for Owner review; build-step approval markers are unchanged
 
 To resume with a new agent, share the whole project folder and say: "Read GAME_DESIGN.md. I am on Step N."
 
@@ -132,6 +133,13 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 - Keep the home motion gentle: a soft shield glow and a slow red-thread pulse. Turn both off for reduced-motion preferences.
 - At 360px wide, keep both heroes' faces and all interface text visible.
 
+### Hero selection screen design
+- Use a warm cream-to-deep-blue vertical gradient, with a back arrow and settings gear above the centered, outlined cream-gold heading “Who will you play as?”
+- Show two tall, side-by-side cards from 360px upward. Use replaceable transparent assets at `/images/hero-him.png` and `/images/hero-her.png`, with no drawn faces and no visible sparkle from the source image.
+- Place HIM and HER name plates at the card bottoms. A selected card gets a gold edge, soft glow and shield tick; the other stays pale blue-grey.
+- Keep CONTINUE disabled until a hero is chosen. Preserve the hero choice and English/Hindi setting locally, then open the level map.
+- Keep the figures, heads, phones and controls visible without scrolling on a normal phone. Use native buttons with visible focus and pressed state for keyboard and screen-reader support.
+
 ## 9. Build steps
 Mark `[x]` only after the Owner has tested and approved.
 
@@ -152,3 +160,4 @@ Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional 
 ## 11. Change log
 - v1 (31 Dec 2026): first design.
 - 31 Dec 2026: finalized the responsive illustrated home screen and its navigation, settings and motion rules. Step 2 approval status is unchanged.
+- 31 Dec 2026: redesigned hero selection with transparent replaceable figures, accessible card selection and saved hero choice. Build-step approval statuses are unchanged.

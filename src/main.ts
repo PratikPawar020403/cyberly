@@ -22,7 +22,8 @@ function savePreference(key: string, value: string): void {
 }
 
 let language: Language = readPreference("cyber-kavach-language") === "hi" ? "hi" : "en";
-let selectedHero: Hero | null = null;
+const savedHero = readPreference("cyber-kavach-hero");
+let selectedHero: Hero | null = savedHero === "sharma" || savedHero === "sunita" ? savedHero : null;
 let currentScreen: Screen = "home";
 let notice = "";
 let activeSession: LevelSession | null = null;
@@ -75,27 +76,21 @@ function renderHome(copy: Copy): string {
 
 function renderHeroSelect(copy: Copy): string {
   return `
-    <main class="page-shell home-screen">
-      <header class="topbar">
-        <button class="brand brand-button" data-action="home" aria-label="${copy.brand}, ${copy.returnHome}">
-          <span class="brand-mark" aria-hidden="true">K</span><span>${copy.brand}</span>
+    <main class="hero-select-screen">
+      <header class="hero-toolbar">
+        <button class="hero-back-button" data-action="home" aria-label="${copy.returnHome}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.2-6.8 6.8 6.8 6.8M8.5 12h11" /></svg>
         </button>
-        ${settingsButton(copy)}
+        ${settingsButton(copy, true)}
       </header>
-      <section class="hero-section" aria-labelledby="hero-title">
-        <div class="section-heading">
-          <div><p class="eyebrow">${copy.chooseHero}</p><h1 id="hero-title">${copy.heroPrompt}</h1></div>
-          <span class="step-pill">01 <span aria-hidden="true">/</span> 02</span>
+      <section class="hero-select-content" aria-labelledby="hero-title">
+        <h1 class="hero-select-title" id="hero-title">${copy.heroPrompt}</h1>
+        <div class="hero-options" role="group" aria-labelledby="hero-title">
+          ${heroCard("sharma", copy.heroHim, "/images/hero-him.png", selectedHero === "sharma")}
+          ${heroCard("sunita", copy.heroHer, "/images/hero-her.png", selectedHero === "sunita")}
         </div>
-        <div class="hero-options" role="group" aria-label="${copy.heroPrompt}">
-          ${heroCard("sharma", copy.sharma, copy.sharmaDetail, selectedHero === "sharma")}
-          ${heroCard("sunita", copy.sunita, copy.sunitaDetail, selectedHero === "sunita")}
-        </div>
-        <p class="inline-notice" role="status">${notice}</p>
-        <button class="primary-button" data-action="continue">${copy.continue}<span aria-hidden="true">→</span></button>
-        <p class="privacy-note"><span aria-hidden="true">◈</span>${copy.practiceOnly}</p>
+        <button class="hero-continue" data-action="continue" ${selectedHero ? "" : "disabled"}>${copy.continue}</button>
       </section>
-      <footer class="site-footer"><span>${copy.brand}</span><span>${copy.mapFooter}</span></footer>
     </main>`;
 }
 
@@ -120,13 +115,14 @@ function renderSettings(copy: Copy): string {
   </div>`;
 }
 
-function heroCard(id: Hero, name: string, detail: string, selected: boolean): string {
-  const avatar = id === "sharma" ? "श" : "सु";
+function heroCard(id: Hero, label: string, image: string, selected: boolean): string {
   return `
-    <button class="hero-card${selected ? " is-selected" : ""}" data-action="select-hero" data-hero="${id}" aria-pressed="${selected}">
-      <span class="hero-avatar avatar-${id}" aria-hidden="true">${avatar}</span>
-      <span class="hero-card-copy"><strong>${name}</strong><small>${detail}</small></span>
-      <span class="choice-indicator" aria-hidden="true">${selected ? "✓" : ""}</span>
+    <button class="hero-card${selected ? " is-selected" : ""}" data-action="select-hero" data-hero="${id}" aria-pressed="${selected}" aria-label="${label}">
+      <img class="hero-figure" src="${image}" alt="" draggable="false" />
+      <span class="hero-selection-check" aria-hidden="true">
+        <svg viewBox="0 0 40 46"><path class="hero-check-shield" d="M20 2 36 8v12c0 10.2-6.4 18.8-16 23C10.4 38.8 4 30.2 4 20V8z"/><path class="hero-check-tick" d="m12 22 5.2 5.2L28.5 16"/></svg>
+      </span>
+      <span class="hero-nameplate">${label}</span>
     </button>`;
 }
 
@@ -488,6 +484,7 @@ function bindEvents(): void {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "select-hero") {
         selectedHero = button.dataset.hero as Hero;
+        savePreference("cyber-kavach-hero", selectedHero);
         notice = "";
         render();
       } else if (action === "continue") {
