@@ -2,6 +2,7 @@ import levelMap from "../content/level-map.json";
 import { uiCopy, type Language } from "./content/ui-copy";
 import { mountHomeScreen, renderHomeScreen, type HomeHooks } from "./home-screen";
 import { advanceSession, backspace, callElapsedSeconds, callIsLive, currentScene, loadLevel, pauseCall, performAction, resumeCall, sceneMessages, spotClue, startSession, starsFor, type Channel, type LevelSession, type LocalizedMessage, type MessageReference, type SceneAction } from "./level-engine";
+import { bestScoreFor, bestStarsFor, isLevelUnlocked, loadProgress, recordLevelEnding, saveProgress, type ProgressState } from "./progress-store";
 import "./style.css";
 
 type Hero = "sharma" | "sunita";
@@ -10,7 +11,9 @@ type Level = { id: number; title: string };
 type Chapter = { id: string; titleKey: keyof typeof uiCopy.en; levels: Level[] };
 type Screen = "home" | "hero-select" | "map" | "level-loading" | "level" | "level-error";
 
-const chapters = levelMap.chapters as Chapter[];
+const mapData = levelMap as typeof levelMap & { implementedLevelIds?: number[] };
+const chapters = mapData.chapters as Chapter[];
+const implementedLevelIds = new Set(mapData.implementedLevelIds ?? [1]);
 const app = document.querySelector<HTMLDivElement>("#app");
 function readPreference(key: string): string | null {
   try { return window.localStorage.getItem(key); }
@@ -27,14 +30,18 @@ const savedHero = readPreference("cyber-kavach-hero");
 let selectedHero: Hero | null = savedHero === "sharma" || savedHero === "sunita" ? savedHero : null;
 let currentScreen: Screen = "home";
 let currentChapterIndex = 0;
-const earnedStarsByLevel: Record<number, number> = {};
-const bestScoreByLevel: Record<number, number> = {};
+let progress: ProgressState = loadProgress();
 let activeSession: LevelSession | null = null;
 let levelError = "";
 let lastRequestedLevel = 1;
 let gameTicker: number | null = null;
 let soundMuted = readPreference("cyber-kavach-sound-muted") === "true";
 let scamCardOpen = false;
+let scamCardLibraryOpen = false;
+let openedSavedScamCardId: number | null = null;
+let savedScamCardCacheKey = "";
+let savedScamCardLoadingKey = "";
+let savedScamCards: Array<{ id: number; title: string; trick: string; warning: string; defense: string }> = [];
 let settingsOpen = false;
 let unmountHome: (() => void) | null = null;
 
@@ -83,6 +90,7 @@ function render(): void {
   }
   if (settingsOpen) root.insertAdjacentHTML("beforeend", renderSettings(copy));
   bindEvents();
+  if (currentScreen === "map" && scamCardLibraryOpen) void loadSavedScamCards();
 }
 
 function renderHeroSelect(copy: Copy): string {
@@ -148,6 +156,7 @@ function renderMap(copy: Copy): string {
         <button class="journey-back" data-action="change-hero" aria-label="${copy.changeHero}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.2-6.8 6.8 6.8 6.8M8.5 12h11" /></svg>
         </button>
+        <button class="journey-cards-button" data-action="open-scam-cards" aria-label="${copy.scamCards}: ${progress.unlockedScamCardIds.length}">${copy.scamCards}<span>${progress.unlockedScamCardIds.length}</span></button>
         ${settingsButton(copy)}
       </header>
       <section class="journey-content">
@@ -171,6 +180,7 @@ function renderMap(copy: Copy): string {
           </ol>
         </div>
       </section>
+      ${scamCardLibraryOpen ? renderScamCardLibrary(copy) : ""}
     </main>`;
 }
 
@@ -189,24 +199,88 @@ function renderJourneyPath(levelCount: number): string {
 }
 
 function renderJourneyStop(level: Level, index: number, copy: Copy, heroName: string, heroImage: string): string {
-  const isCurrent = level.id === 1;
-  const unlocked = isCurrent;
-  const starsEarned = earnedStarsByLevel[level.id] ?? 0;
+  const isCurrent = level.id === currentPlayableLevelId();
+  const unlocked = isLevelUnlocked(progress, level.id);
+  const hasContent = implementedLevelIds.has(level.id);
+  const canPlay = unlocked && hasContent;
+  const starsEarned = bestStarsFor(progress, level.id);
   const number = String(level.id).padStart(2, "0");
   const title = escapeHtml(level.title);
   const stars = [1, 2, 3].map((star) => `<span aria-hidden="true">${star <= starsEarned ? "★" : "☆"}</span>`).join("");
-  const status = unlocked ? copy.unlocked : copy.locked;
+  const status = !unlocked ? copy.locked : hasContent ? copy.unlocked : copy.unlockedComingSoon;
   const starLabel = `${copy.starsEarned}: ${starsEarned} / 3`;
+  const nodeContents = !unlocked
+    ? `<svg class="journey-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10"/><rect x="4.5" y="10" width="15" height="11" rx="2"/><circle cx="12" cy="15.5" r="1"/><path d="M12 16.5v1.5"/></svg>`
+    : `<span class="journey-node-number">${number}</span>`;
   return `
     <li class="journey-stop ${index % 2 === 0 ? "stop-left" : "stop-right"}">
-      <button class="journey-node${isCurrent ? " is-current" : " is-locked"}" data-action="level" data-level="${level.id}" ${unlocked ? "" : "disabled"} aria-current="${isCurrent ? "step" : "false"}" aria-label="${copy.level} ${level.id}: ${title}, ${status}. ${heroName}. ${starLabel}">
-        ${isCurrent ? `<img class="journey-hero-pin" src="${heroImage}" alt="" draggable="false" /><span class="journey-node-number">${number}</span>` : `<svg class="journey-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10"/><rect x="4.5" y="10" width="15" height="11" rx="2"/><circle cx="12" cy="15.5" r="1"/><path d="M12 16.5v1.5"/></svg>`}
+      <button class="journey-node${isCurrent ? " is-current" : unlocked ? " is-unlocked" : " is-locked"}${unlocked && !hasContent ? " is-upcoming" : ""}" data-action="level" data-level="${level.id}" ${canPlay ? "" : "disabled"} aria-current="${isCurrent ? "step" : "false"}" aria-label="${copy.level} ${level.id}: ${title}, ${status}. ${heroName}. ${starLabel}">
+        ${isCurrent ? `<img class="journey-hero-pin" src="${heroImage}" alt="" draggable="false" />` : ""}${nodeContents}
       </button>
       <div class="journey-stop-copy">
         <strong>${copy.level} ${level.id} · ${title}</strong>
         <span class="journey-stars" aria-label="${starLabel}">${stars}</span>
       </div>
     </li>`;
+}
+
+function currentPlayableLevelId(): number {
+  const available = chapters.flatMap((chapter) => chapter.levels)
+    .filter((level) => implementedLevelIds.has(level.id) && isLevelUnlocked(progress, level.id));
+  const next = available.find((level) => !progress.completedLevelIds.includes(level.id));
+  return next?.id ?? available.at(-1)?.id ?? 1;
+}
+
+function savedScamCardKey(): string {
+  return `${language}:${progress.unlockedScamCardIds.join(",")}`;
+}
+
+function renderScamCardLibrary(copy: Copy): string {
+  const ids = progress.unlockedScamCardIds;
+  const key = savedScamCardKey();
+  let content: string;
+  if (ids.length === 0) {
+    content = `<p class="saved-card-empty">${copy.emptyScamCards}</p>`;
+  } else if (savedScamCardCacheKey !== key) {
+    content = `<p class="saved-card-empty" role="status">${copy.loadingScamCards}</p>`;
+  } else if (savedScamCards.length === 0) {
+    content = `<p class="saved-card-empty">${copy.savedCardUnavailable}</p>`;
+  } else {
+    content = `<div class="saved-scam-card-list">${savedScamCards.map((card) => `
+      <button class="scam-flip saved-scam-card${openedSavedScamCardId === card.id ? " is-open" : ""}" data-action="flip-saved-scam-card" data-level="${card.id}" aria-label="${copy.flipCard}: ${escapeHtml(card.title)}" aria-pressed="${openedSavedScamCardId === card.id}">
+        <span class="scam-card-inner"><span class="scam-card-front"><small>${copy.scamCard}</small><strong>${escapeHtml(card.title)}</strong><span class="card-front-mark" aria-hidden="true">✦</span></span>
+          <span class="scam-card-back"><strong>${escapeHtml(card.title)}</strong><span><b>${copy.trick}:</b> ${escapeHtml(card.trick)}</span><span><b>${copy.warning}:</b> ${escapeHtml(card.warning)}</span><span><b>${copy.defense}:</b> ${escapeHtml(card.defense)}</span></span>
+        </span>
+      </button>`).join("")}</div>${savedScamCards.length < ids.length ? `<p class="saved-card-unavailable-note">${copy.savedCardUnavailable}</p>` : ""}`;
+  }
+
+  return `<div class="card-library-backdrop">
+    <section class="card-library-dialog" role="dialog" aria-modal="true" aria-labelledby="saved-cards-title">
+      <header class="card-library-heading"><div><h2 id="saved-cards-title">${copy.savedScamCardsHeading}</h2><p>${copy.savedScamCardsHelp}</p></div>
+        <button class="settings-close" data-action="close-scam-cards" aria-label="${copy.closeScamCards}">×</button>
+      </header>
+      ${content}
+    </section>
+  </div>`;
+}
+
+async function loadSavedScamCards(): Promise<void> {
+  const key = savedScamCardKey();
+  if (progress.unlockedScamCardIds.length === 0 || savedScamCardCacheKey === key || savedScamCardLoadingKey === key) return;
+  savedScamCardLoadingKey = key;
+  const results = await Promise.all(progress.unlockedScamCardIds.map(async (id) => {
+    try {
+      const pack = await loadLevel(id, language);
+      return { id, title: pack.text.scamCard.title, trick: pack.text.scamCard.trick, warning: pack.text.scamCard.warning, defense: pack.text.scamCard.defense };
+    } catch {
+      return null;
+    }
+  }));
+  if (savedScamCardLoadingKey !== key) return;
+  savedScamCards = results.filter((card): card is NonNullable<typeof card> => card !== null);
+  savedScamCardCacheKey = key;
+  savedScamCardLoadingKey = "";
+  if (currentScreen === "map" && scamCardLibraryOpen) render();
 }
 
 function renderLoading(copy: Copy): string {
@@ -363,7 +437,7 @@ function renderOutcomeBody(session: LevelSession, copy: Copy, messageFeed: strin
   const stars = [1, 2, 3].map((star) => star <= starsEarned ? "★" : "☆").join(" ");
   const sceneText = text.scenes[scene.id];
   const actionButtons = renderSceneActions(scene.actions, sceneText.actions, session);
-  const bestScore = Math.max(bestScoreByLevel[session.pack.definition.id] ?? 0, session.score);
+  const bestScore = Math.max(bestScoreFor(progress, session.pack.definition.id), session.score);
   return `<section class="outcome-screen outcome-${escapeHtml(scene.ending?.kind ?? "safe")}" aria-live="polite">
     <div class="outcome-burst" aria-hidden="true">✦</div><p class="phone-eyebrow">${copy.resultScore}</p>
     <strong class="final-score">${session.score}</strong>
@@ -428,8 +502,8 @@ function startGameTicker(): void {
 function rememberEnding(session: LevelSession): void {
   if (!currentScene(session).ending) return;
   const levelId = session.pack.definition.id;
-  earnedStarsByLevel[levelId] = Math.max(earnedStarsByLevel[levelId] ?? 0, starsFor(session));
-  bestScoreByLevel[levelId] = Math.max(bestScoreByLevel[levelId] ?? 0, session.score);
+  progress = recordLevelEnding(progress, levelId, session.score, starsFor(session));
+  saveProgress(progress);
 }
 
 function syncTimedPhone(): void {
@@ -542,6 +616,13 @@ function bindEvents(): void {
     savePreference("cyber-kavach-language", language);
     render();
   });
+  root.querySelector<HTMLElement>(".card-library-backdrop")?.addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) {
+      scamCardLibraryOpen = false;
+      render();
+      root.querySelector<HTMLButtonElement>("[data-action='open-scam-cards']")?.focus();
+    }
+  });
   root.querySelectorAll<HTMLButtonElement>("[data-action]").forEach((button) => {
     button.addEventListener("click", () => {
       const action = button.dataset.action;
@@ -580,21 +661,37 @@ function bindEvents(): void {
         currentChapterIndex = Math.max(0, Math.min(chapters.length - 1, currentChapterIndex + direction));
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "open-scam-cards") {
+        scamCardLibraryOpen = true;
+        openedSavedScamCardId = null;
+        render();
+        root.querySelector<HTMLButtonElement>("[data-action='close-scam-cards']")?.focus();
+      } else if (action === "close-scam-cards") {
+        scamCardLibraryOpen = false;
+        render();
+        root.querySelector<HTMLButtonElement>("[data-action='open-scam-cards']")?.focus();
+      } else if (action === "flip-saved-scam-card") {
+        const levelId = Number(button.dataset.level);
+        openedSavedScamCardId = openedSavedScamCardId === levelId ? null : levelId;
+        render();
       } else if (action === "home") {
         stopGameTicker();
         activeSession = null;
         settingsOpen = false;
+        scamCardLibraryOpen = false;
         currentScreen = "home";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "level" || action === "retry-level") {
-        void openLevel(Number(button.dataset.level));
+        const levelId = Number(button.dataset.level);
+        if (implementedLevelIds.has(levelId) && isLevelUnlocked(progress, levelId)) void openLevel(levelId);
       } else if (action === "game-action" && activeSession) {
         const scene = currentScene(activeSession);
         const selectedAction = scene.actions.find((item) => item.id === button.dataset.actionId);
         if (selectedAction && (selectedAction.kind === "accept-call" || selectedAction.kind === "decline-call")) playCallFeedback();
         rememberEnding(activeSession);
         activeSession = performAction(activeSession, button.dataset.actionId ?? "");
+        rememberEnding(activeSession);
         scamCardOpen = false;
         currentScreen = "level";
         render();
@@ -635,9 +732,15 @@ function bindEvents(): void {
 }
 
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && settingsOpen) {
-    settingsOpen = false;
-    render();
+  if (event.key === "Escape") {
+    if (scamCardLibraryOpen) {
+      scamCardLibraryOpen = false;
+      render();
+      root.querySelector<HTMLButtonElement>("[data-action='open-scam-cards']")?.focus();
+    } else if (settingsOpen) {
+      settingsOpen = false;
+      render();
+    }
   }
 });
 

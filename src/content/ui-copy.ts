@@ -37,6 +37,7 @@ export const uiCopy = {
     fightBack: "Fight back",
     unlocked: "Unlocked",
     locked: "Locked",
+    unlockedComingSoon: "Unlocked · story coming later",
     level: "Level",
     levelComing: "The Level 1 story will be ready in the next step.",
     changeHero: "Change hero",
@@ -92,7 +93,14 @@ export const uiCopy = {
     unmuteSound: "Turn sound on",
     reportPracticeOnly: "Practice only · nothing is sent",
     resultScore: "Final score",
-    bestScore: "Best score"
+    bestScore: "Best score",
+    scamCards: "Scam cards",
+    closeScamCards: "Close scam cards",
+    savedScamCardsHeading: "Your scam cards",
+    savedScamCardsHelp: "Cards you have earned stay saved on this device.",
+    emptyScamCards: "Finish a level to collect its scam card.",
+    loadingScamCards: "Opening your saved cards…",
+    savedCardUnavailable: "This card’s level data is not available yet."
   },
   hi: {
     brand: "साइबर कवच",
@@ -131,6 +139,7 @@ export const uiCopy = {
     fightBack: "मिलकर मुकाबला",
     unlocked: "खुला है",
     locked: "बंद है",
+    unlockedComingSoon: "खुला है · कहानी बाद में आएगी",
     level: "लेवल",
     levelComing: "लेवल 1 की कहानी अगले चरण में तैयार होगी।",
     changeHero: "किरदार बदलें",
@@ -186,7 +195,14 @@ export const uiCopy = {
     unmuteSound: "आवाज़ चालू करें",
     reportPracticeOnly: "सिर्फ़ अभ्यास · कुछ भेजा नहीं जाएगा",
     resultScore: "अंतिम स्कोर",
-    bestScore: "सबसे अच्छा स्कोर"
+    bestScore: "सबसे अच्छा स्कोर",
+    scamCards: "ठगी के कार्ड",
+    closeScamCards: "ठगी के कार्ड बंद करें",
+    savedScamCardsHeading: "आपके ठगी के कार्ड",
+    savedScamCardsHelp: "मिले हुए कार्ड इसी डिवाइस पर सहेजे रहते हैं।",
+    emptyScamCards: "किसी लेवल का कार्ड पाने के लिए उसे पूरा करें।",
+    loadingScamCards: "सहेजे हुए कार्ड खुल रहे हैं…",
+    savedCardUnavailable: "इस कार्ड का लेवल डेटा अभी उपलब्ध नहीं है।"
   }
 } as const;
 

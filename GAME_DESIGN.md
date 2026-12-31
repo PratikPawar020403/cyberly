@@ -5,10 +5,11 @@
 - **Current step:** 2
 - **Last completed step:** 1 (approved by Owner)
 - **Current milestone:** Shared gameplay engine + Level 1, following Owner-approved Revision 3
-- **Next action:** Complete the unbriefed-player acceptance test and resolve the one-star route proposal. Do not tick Step 2 until the Owner approves it.
-- **Open bugs:** Owner reports that Level 1 passed a manual playtest. Confirm whether that player was unbriefed and asked to replay; the one-star route also needs Owner/Designer approval. Best progress is session-only until the save-progress milestone.
+- **Next action:** Owner reviews Step 3 persistence and scam-card work. Keep Step 2 unapproved until an unbriefed player completes the Level 1 acceptance test.
+- **Open bugs:** Owner reports that Level 1 passed a manual playtest; the unbriefed-player test remains pending. The fictional demo-account disclosure route is approved as a design, but is intentionally not implemented yet. Detailed Levels 2–10 flows still need to be copied from the exact approved Revision 3 source.
 - **Approval note:** Revision 3 design is approved. This does not change the approval state of Step 2 or any existing home/map edits.
-- **Design source note:** The detailed Revision 3 Level 1–10 specification was approved in chat but is not yet fully copied into this file. The shared rules and Level 1 implementation decisions below are recorded; persist the full approved level flows before building Levels 2–10.
+- **Design source note:** The shared Revision 3 rules and Level 1 details are recorded below. The full scene-by-scene text for Levels 2–10 is not present in the project files; do not infer or shorten it. Add it from the exact approved source before building those levels.
+- **Levels 1–10 milestone status:** Step 3 (Save progress and scam cards) is implemented and awaiting Owner review. Step 2 (Level 1) remains unapproved.
 - **Screen 2 update:** hero selection remains as designed; build-step approval markers are unchanged.
 - **Level map update:** the winding chapter journey remains as designed; build-step approval markers are unchanged.
 
@@ -172,23 +173,35 @@ Checked on 31 Dec 2026, mostly from secondary sources. **Verify against official
 ## 9. Build steps
 Mark `[x]` only after the Owner has tested and approved.
 
-- [x] **Step 1. Foundation.** Project setup, home screen, hero choice and level map. Owner approved.
-- [ ] **Step 2. Shared engine + Level 1.** Action-led phone, JSON scenes, timer, meters, scoring, rewind, replay and scam card. *Owner playtest:* a first-time player knows what to tap, feels pressure and asks to replay.
-- [ ] **Step 3. Levels 2–5.** Build each approved distinct flow with the shared engine. *Test:* play every safe and unsafe route in each level.
-- [ ] **Step 4. Level 6 boss round.** Mixed inbox classification, unsafe interactions, false-positive and missed-message scoring. *Test:* all classification/reporting score cases, including strict three-star acceptance.
-- [ ] **Step 5. Levels 7–10.** Build each approved distinct flow with the shared engine. *Test:* play every safe and unsafe route in each level.
-- [ ] **Step 6. Progression and local saving.** Preserve best scores, stars, unlocks and scam cards on-device. *Test:* close and reopen; progress remains.
-- [ ] **Step 7. English/Hindi and accessibility polish.** Complete both languages, keyboard/screen-reader states, contrast and reduced motion. *Test:* a family member can play without help.
-- [ ] **Step 8. Mobile and desktop layout pass.** Check 360px phone, larger phones and computer layouts. *Test:* no clipped controls or text; touch targets remain usable.
-- [ ] **Step 9. Integration and game review.** Check progression, replay, timers, meters, reports and all endings across Levels 1–10. *Test:* complete all routes without broken navigation.
-- [ ] **Step 10. Release readiness.** Offline behavior, content fact check, accessibility review and hosting. *Test:* release checklist passes.
+- [x] **Step 1. Skeleton.** Project setup, home screen, hero choice, level map. *Test:* opens on phone; only Level 1 is unlocked.
+- [ ] **Step 2. Level engine + Level 1.** Action-led simulated phone, JSON scene flow, call timer, consequences, score, stars and replay. *Test:* an unbriefed player can act, feels the pressure and asks to replay.
+- [ ] **Step 3. Save progress, scam cards.** *Test:* close and reopen; progress stays.
+- [ ] **Step 4. Levels 2 to 6**, including red flag hunt and mixed inbox. *Test:* finish Chapter A.
+- [ ] **Step 5. Polish and Hindi.** Language switch, sound toggle, large text. *Test:* a family member plays without help.
+- [ ] **Step 6. Levels 7 to 12**, pressure timer.
+- [ ] **Step 7. Levels 13 to 18.**
+- [ ] **Step 8. Levels 19 to 24.**
+- [ ] **Step 9. Levels 25 to 30**, Golden Hour, evidence locker, mock complaint.
+- [ ] **Step 10. Release.** Offline install, fact check, accessibility check, hosting.
 
-## 10. Later ideas
+## 10. Levels 1–10 development milestones
+This roadmap is separate from the original 30-level build steps above. A milestone stays unchecked until the Owner tests and approves it.
+
+- [ ] **Milestone 1. Close Level 1.** Keep the approved one-star disclosure branch as a documented design until the Owner separately authorizes implementation. Run the unbriefed-player test; record what the player taps, where they hesitate, whether pressure is felt and whether they ask to replay. Step 2 remains unapproved until this acceptance test passes and the Owner approves it.
+- [ ] **Milestone 2. Persist the complete approved specification.** Copy the exact Revision 3 shared rules and all ten scene-by-scene level specifications, dialogue variants, outcomes and acceptance tests into this file. Preserve the 30-level roadmap above. Current project files do not contain the full detailed Levels 2–10 text.
+- [ ] **Milestone 3. Save progress and scam cards.** Store completed levels, independent best score/stars, unlocked levels and cards locally. *Test:* finish any Level 1 ending, refresh/reopen, and verify progress and card access; replay without losing best results; malformed or unavailable storage does not crash the game.
+- [ ] **Milestone 4. Levels 2–5.** Build only from their exact approved Revision 3 flows after those flows are persisted. *Test:* play each safe and unsafe route.
+- [ ] **Milestone 5. Level 6 boss round.** Build the mixed inbox from the approved scoring and classification specification. *Test:* correct and incorrect classifications, reports, unsafe actions and strict three-star conditions.
+- [ ] **Milestone 6. Levels 7–10.** Build only from their exact approved Revision 3 flows. *Test:* play each safe and unsafe route.
+- [ ] **Milestone 7. Integration and final QA.** Verify progression, persistence, replay, languages, accessibility and 360px/desktop layouts across Levels 1–10.
+
+## 11. Later ideas
 Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional languages, voice narration, new scam packs.
 
-## 11. Change log
+## 12. Change log
 - v1 (31 Dec 2026): first design.
 - 31 Dec 2026: finalized the responsive illustrated home screen and its navigation, settings and motion rules. Step 2 approval status is unchanged.
 - 31 Dec 2026: redesigned hero selection with transparent replaceable figures, accessible card selection and saved hero choice. Build-step approval statuses are unchanged.
 - 31 Dec 2026: replaced the multi-chapter level list with a responsive winding chapter trail, chapter navigation, a selected-hero marker, explicit locks and in-visit star display. Build-step approval statuses are unchanged.
 - Owner approved Revision 3 for the Levels 1–10 design. Updated shared meter, scoring, timer, rewind and progression rules and the implementation milestones. Step 2 remains unapproved pending Owner playtest.
+- 31 Dec 2026: created a pre-Step 3 WIP checkpoint containing the full pre-existing working tree, then implemented local progress persistence, level unlocks, best score/stars and the saved scam-card library. Step 3 remains unchecked pending Owner review; Step 2 remains unapproved.
