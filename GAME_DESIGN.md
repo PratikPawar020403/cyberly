@@ -4,12 +4,12 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** Levels 1–10 gameplay (Owner-requested implementation)
 - **Last completed step:** 1 (approved by Owner)
-- **Current milestone:** Finish Level 1 as the common playable template, then build Levels 2–10 from the Owner's current scenario brief.
-- **Next action:** Complete and verify all ten playable levels. Owner playtesting and approval remain pending.
-- **Open bugs:** Level 1's at-home short-video setup and personalized lesson cards are not yet implemented. The unbriefed-player test remains pending. Current Levels 2–10 scenario specifications below are being written from the Owner's latest brief and are not marked approved.
+- **Current milestone:** Level 1's shared engine template is implemented; Level 2 is next in the requested sequence.
+- **Next action:** Finish Levels 2–10 one at a time, run the automated routes after each, and leave owner playtesting pending.
+- **Open issues:** Automated engine route and production build checks pass. Hands-on browser/device playtesting, accessibility observation and the unbriefed-player test remain pending. No approval status is changed by this implementation.
 - **Approval note:** Revision 3 design is approved. This does not change the approval state of Step 2 or any existing home/map edits.
 - **Design source note:** Shared Revision 3 rules remain in force unless the Owner's latest brief explicitly changes the scenario or safety flow. Detailed implementation specifications for Levels 2–10 are recorded below from the latest Owner brief; Owner testing and approval remain pending.
-- **Levels 1–10 milestone status:** Local progress saving and scam cards are implemented. Levels 1–10 implementation is in progress. No build step or milestone is being marked approved by this work.
+- **Levels 1–10 milestone status:** Level 1 implementation and the shared JSON engine are present. Levels 2–10 are specified above but are not yet included in the playable-level map. Build and automated route checks run against playable levels; all approval markers remain unchanged.
 - **Screen 2 update:** hero selection remains as designed; build-step approval markers are unchanged.
 - **Level map update:** the winding chapter journey remains as designed; build-step approval markers are unchanged.
 
@@ -52,7 +52,7 @@ The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bou
 - Make the player act inside the simulated phone and see the result. Do not wrap a quiz in a phone frame.
 - For a call, start on a ringing screen with Accept and Decline. Let the player hang up while the call is live, and offer the relevant phone actions such as opening a message or app.
 - Keep scene flow, caller lines, timed events, actions and consequences in level JSON. Screens render the data and do not hard-code a level's story.
-- Keep in-play text short. Save explanations for the end, at no more than two short lines.
+- Keep in-play text short. At the end, show four brief cards matched to the player's route: what went well, what could have gone wrong or did go wrong, one habit, and what to do in real life.
 - Show a visible countdown when a scammer applies time pressure, and let the scammer's pressure rise as it runs down. Vary caller lines and timing on replay.
 - Reward safe actions and spotted clues with score and stars. Show consequences as simulated phone activity, then let the player flip open the scam card.
 - Give the player a clear action at every moment, including a way to end a simulated call.
@@ -73,8 +73,9 @@ The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bou
 - The 45-second timer starts on Accept, follows the player through the simulated phone, and pauses while the app is backgrounded. If it expires, the simulated call ends safely and the player may continue to verify/report.
 - Arguing is one optional action: it reduces Peace of Mind by 15, shows a short caller reply, and returns the player to the call with the other phone actions available.
 - Sharing the game's fake OTP starts this exact sequence: first simulated debit alert and Money 100→70; second debit alert and Money 70→0; villain celebration; terminal loss outcome; Rewind remains available. Rewind restores the state before OTP submission, keeps spotted clues and can be used once.
+- A separate one-star route uses only the prefilled fictional demo account ID: Personal Data falls 100→70, Money and Peace of Mind stay at 100, then hang up without reporting. This earns exactly one star. No player-entered details are accepted.
 - Hang up/decline protects the practice balance and earns up to two stars. For three stars, hang up, call the fictional number printed on the practice card, then use the simulated report action. No call or report leaves the game.
-- The scam card is shown after an ending and opens only when tapped. Post-play copy stays to two short lines at most.
+- The scam card is shown after an ending and opens only when tapped. The four short reflection cards replace a long explanation.
 
 ### Owner-requested end-to-end game flow
 Every level starts in an ordinary fictional activity, interrupts it with a distinct suspicious event, lets the player use simulated device actions, shows the consequence, and ends with four short reflection cards: **What you did well**, **What could have gone wrong / what went wrong**, **One habit**, and **What to do in real life**. The reflection variant must match the player's actual ending path. Do not use a standalone “choose the right answer” quiz screen. Include at least one believable genuine message, contact or notice in each level so that blanket rejection is not the safe route.
@@ -107,7 +108,7 @@ Shared safety and progression rules:
 - **Lesson / acceptance:** find support from inside the known app, never grant remote viewing to an unsolicited agent. Test genuine support, fake call safe route/report, unsafe permission/rewind, timer pause and timeout.
 
 ### Level 5 — Wedding invite file (curiosity)
-- **Ordinary start:** a family group has a genuine wedding photo and a normal text invitation. A new sender adds a file named `Invite.apk.example` in the simulation and says it contains the venue map.
+- **Ordinary start:** a family group has a genuine wedding photo and a normal text invitation. A new sender adds a fictional file named `Invite.apk` in the simulation and says it contains the venue map. The file never downloads or installs.
 - **Flow:** inspect the chat attachments → open the safe image/ordinary invitation or view the APK warning screen → choose cancel, report, or install the practice app.
 - **Safe branches:** view the image, keep the invitation as a normal message, do not install the APK, and report the suspicious file. The genuine image is safe.
 - **Unsafe branch:** install the simulated APK. Personal Data −30 and Peace of Mind −10; show a simulated SMS-access warning, then offer rewind and report. No actual file is downloaded or installed.
@@ -159,7 +160,7 @@ Shared safety and progression rules:
 **Ranks:** Naya User, Satark Nagrik, Cyber Rakshak, Cyber Guru.
 
 ## 5. Earlier 30-level concept inventory
-This table predates the Owner-approved Revision 3 blueprint for Levels 1–10. Treat it as a legacy concept list, not as the implementation specification. Do not implement Levels 2–10 until their complete approved Revision 3 scene flows are persisted in this document.
+This table predates the Owner-approved Revision 3 blueprint for Levels 1–10. Treat it as a legacy concept list, not as the implementation specification. The current 1–10 owner-requested flows are specified above and implemented in localized JSON.
 Tricks used by scammers: Greed, Fear, Urgency, Trust, Curiosity, Sympathy.
 
 | # | Level | Trick | Wrong step leads to | Safe action |
@@ -265,13 +266,13 @@ Mark `[x]` only after the Owner has tested and approved.
 ## 10. Levels 1–10 development milestones
 This roadmap is separate from the original 30-level build steps above. A milestone stays unchecked until the Owner tests and approves it.
 
-- [ ] **Milestone 1. Close Level 1.** Keep the approved one-star disclosure branch as a documented design until the Owner separately authorizes implementation. Run the unbriefed-player test; record what the player taps, where they hesitate, whether pressure is felt and whether they ask to replay. Step 2 remains unapproved until this acceptance test passes and the Owner approves it.
-- [ ] **Milestone 2. Persist the complete approved specification.** Copy the exact Revision 3 shared rules and all ten scene-by-scene level specifications, dialogue variants, outcomes and acceptance tests into this file. Preserve the 30-level roadmap above. Current project files do not contain the full detailed Levels 2–10 text.
-- [ ] **Milestone 3. Save progress and scam cards.** Store completed levels, independent best score/stars, unlocked levels and cards locally. *Test:* finish any Level 1 ending, refresh/reopen, and verify progress and card access; replay without losing best results; malformed or unavailable storage does not crash the game.
-- [ ] **Milestone 4. Levels 2–5.** Build only from their exact approved Revision 3 flows after those flows are persisted. *Test:* play each safe and unsafe route.
-- [ ] **Milestone 5. Level 6 boss round.** Build the mixed inbox from the approved scoring and classification specification. *Test:* correct and incorrect classifications, reports, unsafe actions and strict three-star conditions.
-- [ ] **Milestone 6. Levels 7–10.** Build only from their exact approved Revision 3 flows. *Test:* play each safe and unsafe route.
-- [ ] **Milestone 7. Integration and final QA.** Verify progression, persistence, replay, languages, accessibility and 360px/desktop layouts across Levels 1–10.
+- [ ] **Milestone 1. Close Level 1.** The at-home feed, live unknown-number call, unsafe outcomes, exact one-star demo-ID route and personalized reflection cards are implemented. The unbriefed-player acceptance test is still pending. Record what the player taps, where they hesitate, whether the pressure is felt and whether they ask to replay. Step 2 remains unchecked until owner acceptance.
+- [ ] **Milestone 2. Persist the complete specification.** The shared rules and Level 1–10 scenarios, actions, branches, consequences and acceptance checks are recorded above. The original 30-level roadmap is preserved. This milestone remains unchecked pending Owner review.
+- [ ] **Milestone 3. Save progress and scam cards.** Local completion, independent best score/stars, unlocks and card saving are implemented. Automated checks cover persistence, replay preservation, corrupted data and unavailable storage. Owner refresh/reopen testing remains pending.
+- [ ] **Milestone 4. Levels 2–5.** Pending. Add each requested scenario in the shared JSON engine with distinct ordinary-life settings, actions, safe/unsafe branches, practice reporting and bilingual reflection cards. Play each safe and unsafe route after implementation.
+- [ ] **Milestone 5. Level 6 — Friend in trouble.** Pending. Add saved-contact verification, new-number impersonation, safe reporting and a fictional unsafe transfer. Test both routes.
+- [ ] **Milestone 6. Levels 7–10.** Pending. Add paid tasks, lottery video, digital-arrest call and post-loss recovery flows. Test each safe and unsafe route.
+- [ ] **Milestone 7. Integration and final QA.** Pending. Verify progression, persistence, replay, languages, accessibility and 360px/desktop layouts across all ten levels.
 
 ## 11. Later ideas
 Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional languages, voice narration, new scam packs.

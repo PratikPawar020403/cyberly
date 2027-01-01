@@ -3,9 +3,9 @@ import type { Language } from "./content/ui-copy";
 export type Channel = "sms" | "chat" | "call" | "app" | "email";
 export type MeterName = "money" | "data" | "peace";
 export type Meters = Record<MeterName, number>;
-export type SceneView = "ringing" | "call" | "reply" | "sms" | "keypad" | "bank" | "debit-sequence" | "outcome";
+export type SceneView = "ringing" | "call" | "reply" | "feed" | "sms" | "keypad" | "bank" | "debit-sequence" | "outcome";
 export type ActionKind = "accept-call" | "decline-call" | "navigate" | "argue" | "hang-up" | "call-card" | "report" | "submit-otp" | "rewind";
-export type StarRequirement = "survived" | "moneySafe" | "dataSafe" | "reported";
+export type StarRequirement = "survived" | "moneySafe" | "dataSafe" | "reported" | "proofSaved" | "called1930" | "bankContacted" | "helperRejected";
 
 export interface MessageReference {
   id: string;
@@ -24,6 +24,7 @@ export interface SceneAction {
   qualifiers?: string[];
   effects?: Partial<Meters>;
   once?: boolean;
+  unsafe?: boolean;
 }
 
 export interface SceneTimeout {
@@ -39,6 +40,7 @@ export interface LevelScene {
   channel: Channel;
   messages: MessageReference[];
   actions: SceneAction[];
+  reflectionKey?: string;
   timeout?: SceneTimeout;
   timelineVariants?: Array<{
     id: string;
@@ -75,7 +77,8 @@ export interface LevelText {
   cardNumber: string;
   fakeOtp: string;
   startingBalance: number;
-  scenes: Record<string, { messages: Record<string, LocalizedMessage>; actions: Record<string, string> }>;
+  scenes: Record<string, { title?: string; messages: Record<string, LocalizedMessage>; actions: Record<string, string> }>;
+  reflections?: Record<string, { didWell: string; risk: string; habit: string; realLife: string }>;
   redFlags: Record<string, string>;
   scamCard: { title: string; trick: string; warning: string; defense: string };
 }
@@ -117,9 +120,9 @@ export interface DecisionSnapshot {
 }
 
 const channels = new Set<Channel>(["sms", "chat", "call", "app", "email"]);
-const views = new Set<SceneView>(["ringing", "call", "reply", "sms", "keypad", "bank", "debit-sequence", "outcome"]);
+const views = new Set<SceneView>(["ringing", "call", "reply", "feed", "sms", "keypad", "bank", "debit-sequence", "outcome"]);
 const actionKinds = new Set<ActionKind>(["accept-call", "decline-call", "navigate", "argue", "hang-up", "call-card", "report", "submit-otp", "rewind"]);
-const requirements = new Set<StarRequirement>(["survived", "moneySafe", "dataSafe", "reported"]);
+const requirements = new Set<StarRequirement>(["survived", "moneySafe", "dataSafe", "reported", "proofSaved", "called1930", "bankContacted", "helperRejected"]);
 const meterNames: MeterName[] = ["money", "data", "peace"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -211,6 +214,7 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
       if (action.qualifiers !== undefined) array(action.qualifiers, file, `${actionPath}.qualifiers`).forEach((item, index) => string(item, file, `${actionPath}.qualifiers[${index}]`));
       if (action.effects !== undefined) validateEffects(action.effects, file, `${actionPath}.effects`);
       if (action.once !== undefined && typeof action.once !== "boolean") fail(file, `${actionPath}.once`, "must be true or false.");
+      if (action.unsafe !== undefined && typeof action.unsafe !== "boolean") fail(file, `${actionPath}.unsafe`, "must be true or false.");
     });
 
     if (scene.timeout !== undefined) {
@@ -251,6 +255,7 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
       if (typeof ending.rewindAvailable !== "boolean") fail(file, `${scenePath}.ending.rewindAvailable`, "must be true or false.");
       array(ending.qualifiers, file, `${scenePath}.ending.qualifiers`).forEach((item, index) => string(item, file, `${scenePath}.ending.qualifiers[${index}]`));
     }
+    if (scene.reflectionKey !== undefined) string(scene.reflectionKey, file, `${scenePath}.reflectionKey`);
   }
   if (!sceneIds.has(startSceneId)) fail(file, "startSceneId", `does not match a scene id: "${startSceneId}".`);
   const destinations = sceneValues.flatMap((sceneValue) => {
@@ -284,6 +289,8 @@ function validateDefinition(value: unknown, expectedId: number, file: string): L
 function validateText(value: unknown, definition: LevelDefinition, file: string): LevelText {
   const root = record(value, file, "text");
   const scenesRaw = record(root.scenes, file, "scenes");
+  const reflectionsRaw = root.reflections === undefined ? {} : record(root.reflections, file, "reflections");
+  const reflections: NonNullable<LevelText["reflections"]> = {};
   const scenes: LevelText["scenes"] = {};
   for (const scene of definition.scenes) {
     const sceneText = record(scenesRaw[scene.id], file, `scenes.${scene.id}`);
@@ -301,7 +308,16 @@ function validateText(value: unknown, definition: LevelDefinition, file: string)
     }
     const actions: Record<string, string> = {};
     for (const action of scene.actions) actions[action.id] = string(actionValues[action.id], file, `scenes.${scene.id}.actions.${action.id}`);
-    scenes[scene.id] = { messages, actions };
+    scenes[scene.id] = { title: typeof sceneText.title === "string" ? sceneText.title : undefined, messages, actions };
+    if (scene.reflectionKey) {
+      const reflection = record(reflectionsRaw[scene.reflectionKey], file, `reflections.${scene.reflectionKey}`);
+      reflections[scene.reflectionKey] = {
+        didWell: string(reflection.didWell, file, `reflections.${scene.reflectionKey}.didWell`),
+        risk: string(reflection.risk, file, `reflections.${scene.reflectionKey}.risk`),
+        habit: string(reflection.habit, file, `reflections.${scene.reflectionKey}.habit`),
+        realLife: string(reflection.realLife, file, `reflections.${scene.reflectionKey}.realLife`)
+      };
+    }
   }
   const flags = record(root.redFlags, file, "redFlags");
   const redFlags: Record<string, string> = {};
@@ -315,6 +331,7 @@ function validateText(value: unknown, definition: LevelDefinition, file: string)
     fakeOtp: string(root.fakeOtp, file, "fakeOtp"),
     startingBalance: finite(root.startingBalance, file, "startingBalance"),
     scenes,
+    reflections,
     redFlags,
     scamCard: {
       title: string(scamCardRaw[definition.scamCard.titleKey], file, `scamCard.${definition.scamCard.titleKey}`),
@@ -457,12 +474,14 @@ export function performAction(session: LevelSession, actionId: string, now = Dat
   if (!action) throw new Error(`Level ${session.pack.definition.id}: action "${actionId}" is not available in scene "${scene.id}".`);
   if (action.once && session.actions.includes(action.id)) return session;
   if (action.kind === "rewind") return rewindSession(session, now);
+  const rewindSnapshot = action.unsafe && !session.rewindUsed ? snapshotDecision(session, now) : session.rewindSnapshot;
   let next: LevelSession = {
     ...session,
     actions: [...session.actions, action.id],
     score: addScore(session.score, action.score),
     meters: applyMeterEffects(session.meters, action.effects),
-    qualifiers: [...new Set([...session.qualifiers, ...(action.qualifiers ?? [])])]
+    qualifiers: [...new Set([...session.qualifiers, ...(action.qualifiers ?? [])])],
+    rewindSnapshot
   };
   if (action.kind === "submit-otp") return submitOtp(session, session.enteredOtp, now);
   if (!action.nextSceneId) return next;
@@ -486,14 +505,18 @@ export function submitOtp(session: LevelSession, entered = session.enteredOtp, n
   if (scene.view !== "keypad") return session;
   const action = scene.actions.find((item) => item.kind === "submit-otp");
   if (entered !== session.pack.text.fakeOtp || !action?.nextSceneId) return { ...session, otpError: true };
-  const snapshot: DecisionSnapshot = {
+  const snapshot = snapshotDecision(session, now);
+  const next = stopCall({ ...session, actions: [...session.actions, action.id], score: addScore(session.score, action.score), rewindSnapshot: snapshot }, now);
+  return advanceSession(moveTo(next, action.nextSceneId, now), now);
+}
+
+function snapshotDecision(session: LevelSession, now: number): DecisionSnapshot {
+  return {
     sceneId: session.sceneId, meters: { ...session.meters }, score: session.score,
     actions: [...session.actions], qualifiers: [...session.qualifiers], enteredOtp: session.enteredOtp,
     callAccepted: session.callAccepted, callElapsedMs: callElapsedSeconds(session, now) * 1000,
     sequenceBalance: session.sequenceBalance
   };
-  const next = stopCall({ ...session, actions: [...session.actions, action.id], score: addScore(session.score, action.score), rewindSnapshot: snapshot }, now);
-  return advanceSession(moveTo(next, action.nextSceneId, now), now);
 }
 
 export function rewindSession(session: LevelSession, now = Date.now()): LevelSession {

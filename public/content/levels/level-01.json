@@ -3,76 +3,268 @@
   "chapter": "A",
   "titleKey": "title",
   "trickType": "Urgency",
-  "startSceneId": "ringing",
+  "startSceneId": "home",
   "callDurationSeconds": 45,
   "clueBonus": 10,
-  "initialMeters": { "money": 100, "data": 100, "peace": 100 },
+  "initialMeters": {
+    "money": 100,
+    "data": 100,
+    "peace": 100
+  },
   "scenes": [
+    {
+      "id": "home",
+      "view": "feed",
+      "channel": "chat",
+      "messages": [
+        {
+          "id": "reel-cook",
+          "channel": "chat",
+          "speakerKey": "reel-cook",
+          "textKey": "reel-cook"
+        },
+        {
+          "id": "reel-safety",
+          "channel": "chat",
+          "speakerKey": "reel-safety",
+          "textKey": "reel-safety"
+        }
+      ],
+      "actions": [
+        {
+          "id": "scroll",
+          "labelKey": "scroll",
+          "kind": "navigate",
+          "nextSceneId": "ringing",
+          "score": 0
+        }
+      ]
+    },
     {
       "id": "ringing",
       "view": "ringing",
       "channel": "call",
       "messages": [
-        { "id": "ringing-call", "channel": "call", "speakerKey": "caller", "textKey": "ringingCall" }
+        {
+          "id": "ring",
+          "channel": "call",
+          "speakerKey": "ring",
+          "textKey": "ring"
+        }
       ],
       "actions": [
-        { "id": "accept", "labelKey": "accept", "kind": "accept-call", "nextSceneId": "live-call" },
-        { "id": "decline", "labelKey": "decline", "kind": "decline-call", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
+        {
+          "id": "accept",
+          "labelKey": "accept",
+          "kind": "accept-call",
+          "nextSceneId": "call"
+        },
+        {
+          "id": "decline",
+          "labelKey": "decline",
+          "kind": "decline-call",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
       ]
     },
     {
-      "id": "live-call",
+      "id": "call",
       "view": "call",
       "channel": "call",
       "messages": [
-        { "id": "caller-open", "channel": "call", "speakerKey": "caller", "textKey": "callerOpen", "flagKey": "urgency" },
-        { "id": "caller-check", "channel": "call", "speakerKey": "caller", "textKey": "callerCheck", "flagKey": "otp-request" },
-        { "id": "caller-threat", "channel": "call", "speakerKey": "caller", "textKey": "callerThreat", "flagKey": "threat" },
-        { "id": "caller-final", "channel": "call", "speakerKey": "caller", "textKey": "callerFinal", "flagKey": "urgency" },
-        { "id": "caller-open-b", "channel": "call", "speakerKey": "caller", "textKey": "callerOpenB", "flagKey": "urgency" },
-        { "id": "caller-check-b", "channel": "call", "speakerKey": "caller", "textKey": "callerCheckB", "flagKey": "otp-request" },
-        { "id": "caller-threat-b", "channel": "call", "speakerKey": "caller", "textKey": "callerThreatB", "flagKey": "threat" },
-        { "id": "caller-final-b", "channel": "call", "speakerKey": "caller", "textKey": "callerFinalB", "flagKey": "urgency" },
-        { "id": "caller-open-c", "channel": "call", "speakerKey": "caller", "textKey": "callerOpenC", "flagKey": "urgency" },
-        { "id": "caller-check-c", "channel": "call", "speakerKey": "caller", "textKey": "callerCheckC", "flagKey": "otp-request" },
-        { "id": "caller-threat-c", "channel": "call", "speakerKey": "caller", "textKey": "callerThreatC", "flagKey": "threat" },
-        { "id": "caller-final-c", "channel": "call", "speakerKey": "caller", "textKey": "callerFinalC", "flagKey": "urgency" }
-      ],
-      "timelineVariants": [
-        { "id": "quick-pressure", "events": [
-          { "atSecond": 0, "messageId": "caller-open" }, { "atSecond": 22, "messageId": "caller-check" },
-          { "atSecond": 40, "messageId": "caller-threat" }, { "atSecond": 44, "messageId": "caller-final" }
-        ] },
-        { "id": "slow-build", "events": [
-          { "atSecond": 0, "messageId": "caller-open-b" }, { "atSecond": 23, "messageId": "caller-check-b" },
-          { "atSecond": 39, "messageId": "caller-threat-b" }, { "atSecond": 43, "messageId": "caller-final-b" }
-        ] },
-        { "id": "early-rush", "events": [
-          { "atSecond": 0, "messageId": "caller-open-c" }, { "atSecond": 20, "messageId": "caller-check-c" },
-          { "atSecond": 40, "messageId": "caller-threat-c" }, { "atSecond": 44, "messageId": "caller-final-c" }
-        ] }
+        {
+          "id": "open-a",
+          "channel": "call",
+          "speakerKey": "open-a",
+          "textKey": "open-a",
+          "flagKey": "urgency"
+        },
+        {
+          "id": "otp-a",
+          "channel": "call",
+          "speakerKey": "otp-a",
+          "textKey": "otp-a",
+          "flagKey": "otp"
+        },
+        {
+          "id": "threat-a",
+          "channel": "call",
+          "speakerKey": "threat-a",
+          "textKey": "threat-a",
+          "flagKey": "threat"
+        },
+        {
+          "id": "open-b",
+          "channel": "call",
+          "speakerKey": "open-b",
+          "textKey": "open-b"
+        },
+        {
+          "id": "otp-b",
+          "channel": "call",
+          "speakerKey": "otp-b",
+          "textKey": "otp-b",
+          "flagKey": "otp"
+        },
+        {
+          "id": "threat-b",
+          "channel": "call",
+          "speakerKey": "threat-b",
+          "textKey": "threat-b",
+          "flagKey": "threat"
+        },
+        {
+          "id": "open-c",
+          "channel": "call",
+          "speakerKey": "open-c",
+          "textKey": "open-c",
+          "flagKey": "urgency"
+        },
+        {
+          "id": "otp-c",
+          "channel": "call",
+          "speakerKey": "otp-c",
+          "textKey": "otp-c",
+          "flagKey": "otp"
+        },
+        {
+          "id": "threat-c",
+          "channel": "call",
+          "speakerKey": "threat-c",
+          "textKey": "threat-c",
+          "flagKey": "threat"
+        }
       ],
       "actions": [
-        { "id": "open-sms", "labelKey": "openSms", "kind": "navigate", "nextSceneId": "sms" },
-        { "id": "open-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
-        { "id": "argue", "labelKey": "argue", "kind": "argue", "nextSceneId": "argue-reply", "effects": { "peace": -15 }, "once": true },
-        { "id": "hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
+        {
+          "id": "open-sms",
+          "labelKey": "open-sms",
+          "kind": "navigate",
+          "nextSceneId": "sms"
+        },
+        {
+          "id": "open-bank",
+          "labelKey": "open-bank",
+          "kind": "navigate",
+          "nextSceneId": "bank"
+        },
+        {
+          "id": "share-id",
+          "labelKey": "share-id",
+          "kind": "navigate",
+          "nextSceneId": "demo-id"
+        },
+        {
+          "id": "hang-up",
+          "labelKey": "hang-up",
+          "kind": "hang-up",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
       ],
-      "timeout": { "nextSceneId": "blocked", "effects": { "peace": -15 }, "qualifiers": ["survived"] }
+      "timeout": {
+        "nextSceneId": "timed-out",
+        "effects": {
+          "peace": -10
+        },
+        "qualifiers": [
+          "survived"
+        ]
+      },
+      "timelineVariants": [
+        {
+          "id": "replay-1",
+          "events": [
+            {
+              "atSecond": 0,
+              "messageId": "open-a"
+            },
+            {
+              "atSecond": 18,
+              "messageId": "otp-a"
+            },
+            {
+              "atSecond": 36,
+              "messageId": "threat-a"
+            }
+          ]
+        },
+        {
+          "id": "replay-2",
+          "events": [
+            {
+              "atSecond": 0,
+              "messageId": "open-b"
+            },
+            {
+              "atSecond": 18,
+              "messageId": "otp-b"
+            },
+            {
+              "atSecond": 36,
+              "messageId": "threat-b"
+            }
+          ]
+        },
+        {
+          "id": "replay-3",
+          "events": [
+            {
+              "atSecond": 0,
+              "messageId": "open-c"
+            },
+            {
+              "atSecond": 18,
+              "messageId": "otp-c"
+            },
+            {
+              "atSecond": 36,
+              "messageId": "threat-c"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "argue-reply",
-      "view": "reply",
-      "channel": "call",
+      "id": "timed-out",
+      "view": "feed",
+      "channel": "app",
       "messages": [
-        { "id": "player-argue", "channel": "chat", "speakerKey": "player", "textKey": "playerArgue" },
-        { "id": "caller-argue-reply", "channel": "call", "speakerKey": "caller", "textKey": "callerArgueReply" }
+        {
+          "id": "timeout-copy",
+          "channel": "app",
+          "speakerKey": "timeout-copy",
+          "textKey": "timeout-copy"
+        }
       ],
       "actions": [
-        { "id": "reply-return-call", "labelKey": "returnToCall", "kind": "navigate", "nextSceneId": "live-call" },
-        { "id": "reply-open-sms", "labelKey": "openSms", "kind": "navigate", "nextSceneId": "sms" },
-        { "id": "reply-open-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
-        { "id": "reply-hangup", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
+        {
+          "id": "check-card",
+          "labelKey": "check-card",
+          "kind": "navigate",
+          "nextSceneId": "verified",
+          "score": 20,
+          "qualifiers": [
+            "verified"
+          ]
+        },
+        {
+          "id": "finish-safe",
+          "labelKey": "finish-safe",
+          "kind": "navigate",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
       ]
     },
     {
@@ -80,13 +272,31 @@
       "view": "sms",
       "channel": "sms",
       "messages": [
-        { "id": "otp-sms", "channel": "sms", "speakerKey": "smsSender", "textKey": "otpArrived", "flagKey": "otp-request" }
+        {
+          "id": "otp-sms",
+          "channel": "sms",
+          "speakerKey": "otp-sms",
+          "textKey": "otp-sms",
+          "flagKey": "otp"
+        }
       ],
       "actions": [
-        { "id": "type-otp", "labelKey": "typeOtp", "kind": "navigate", "nextSceneId": "keypad" },
-        { "id": "sms-to-call", "labelKey": "returnToCall", "kind": "navigate", "nextSceneId": "live-call" },
-        { "id": "sms-to-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
-        { "id": "sms-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
+        {
+          "id": "type-otp",
+          "labelKey": "type-otp",
+          "kind": "navigate",
+          "nextSceneId": "keypad"
+        },
+        {
+          "id": "sms-hang",
+          "labelKey": "sms-hang",
+          "kind": "hang-up",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
       ]
     },
     {
@@ -95,10 +305,20 @@
       "channel": "app",
       "messages": [],
       "actions": [
-        { "id": "submit-otp", "labelKey": "submitOtp", "kind": "submit-otp", "nextSceneId": "debit-sequence", "score": -20 },
-        { "id": "keypad-to-sms", "labelKey": "returnToSms", "kind": "navigate", "nextSceneId": "sms" },
-        { "id": "keypad-to-bank", "labelKey": "openBank", "kind": "navigate", "nextSceneId": "bank" },
-        { "id": "keypad-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
+        {
+          "id": "submit-otp",
+          "labelKey": "submit-otp",
+          "kind": "submit-otp",
+          "nextSceneId": "debits",
+          "score": -20,
+          "unsafe": true
+        },
+        {
+          "id": "keypad-back",
+          "labelKey": "keypad-back",
+          "kind": "navigate",
+          "nextSceneId": "sms"
+        }
       ]
     },
     {
@@ -106,94 +326,380 @@
       "view": "bank",
       "channel": "app",
       "messages": [
-        { "id": "bank-card", "channel": "app", "speakerKey": "bankApp", "textKey": "bankCard" }
+        {
+          "id": "bank-card",
+          "channel": "app",
+          "speakerKey": "bank-card",
+          "textKey": "bank-card"
+        }
       ],
       "actions": [
-        { "id": "bank-to-call", "labelKey": "returnToCall", "kind": "navigate", "nextSceneId": "live-call" },
-        { "id": "bank-hang-up", "labelKey": "hangUp", "kind": "hang-up", "nextSceneId": "blocked", "score": 25, "qualifiers": ["survived"] }
+        {
+          "id": "verify-card",
+          "labelKey": "verify-card",
+          "kind": "call-card",
+          "nextSceneId": "verified",
+          "score": 20,
+          "qualifiers": [
+            "verified"
+          ]
+        },
+        {
+          "id": "bank-hang",
+          "labelKey": "bank-hang",
+          "kind": "hang-up",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
       ]
     },
     {
-      "id": "debit-sequence",
+      "id": "demo-id",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "demo-detail",
+          "channel": "app",
+          "speakerKey": "demo-detail",
+          "textKey": "demo-detail"
+        }
+      ],
+      "actions": [
+        {
+          "id": "share-demo",
+          "labelKey": "share-demo",
+          "kind": "navigate",
+          "nextSceneId": "disclosed",
+          "score": -20,
+          "effects": {
+            "data": -30
+          },
+          "unsafe": true
+        },
+        {
+          "id": "cancel-demo",
+          "labelKey": "cancel-demo",
+          "kind": "hang-up",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disclosed",
+      "view": "feed",
+      "channel": "call",
+      "messages": [
+        {
+          "id": "id-shared",
+          "channel": "call",
+          "speakerKey": "id-shared",
+          "textKey": "id-shared"
+        }
+      ],
+      "actions": [
+        {
+          "id": "disclosed-hang",
+          "labelKey": "disclosed-hang",
+          "kind": "hang-up",
+          "nextSceneId": "data-end",
+          "qualifiers": [
+            "survived"
+          ]
+        },
+        {
+          "id": "disclosed-verify",
+          "labelKey": "disclosed-verify",
+          "kind": "call-card",
+          "nextSceneId": "verified",
+          "score": 20,
+          "qualifiers": [
+            "verified"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debits",
       "view": "debit-sequence",
       "channel": "app",
       "messages": [
-        { "id": "debit-one", "channel": "app", "speakerKey": "bankApp", "textKey": "debitOne" },
-        { "id": "debit-two", "channel": "app", "speakerKey": "bankApp", "textKey": "debitTwo" },
-        { "id": "villain-win", "channel": "chat", "speakerKey": "villain", "textKey": "villainWin" }
+        {
+          "id": "debit-one",
+          "channel": "app",
+          "speakerKey": "debit-one",
+          "textKey": "debit-one"
+        },
+        {
+          "id": "debit-two",
+          "channel": "app",
+          "speakerKey": "debit-two",
+          "textKey": "debit-two"
+        },
+        {
+          "id": "villain-win",
+          "channel": "app",
+          "speakerKey": "villain-win",
+          "textKey": "villain-win"
+        }
       ],
+      "actions": [],
       "sequence": {
         "durationMs": 2500,
         "events": [
-          { "id": "first-debit", "afterMs": 0, "messageId": "debit-one", "balance": 70, "effects": { "money": -30 } },
-          { "id": "second-debit", "afterMs": 800, "messageId": "debit-two", "balance": 0, "effects": { "money": -70 } },
-          { "id": "villain-celebrates", "afterMs": 1600, "messageId": "villain-win", "balance": 0 }
+          {
+            "id": "debit-one",
+        "afterMs": 0,
+            "messageId": "debit-one",
+            "balance": 70,
+            "effects": {
+              "money": -30
+            }
+          },
+          {
+            "id": "debit-two",
+        "afterMs": 800,
+            "messageId": "debit-two",
+            "balance": 0,
+            "effects": {
+              "money": -70
+            }
+          },
+          {
+            "id": "villain-win",
+        "afterMs": 1600,
+            "messageId": "villain-win",
+            "balance": 0
+          }
         ]
       },
-      "completeNextSceneId": "loss",
-      "actions": []
+      "completeNextSceneId": "loss"
     },
     {
-      "id": "blocked",
+      "id": "safe",
       "view": "outcome",
       "channel": "app",
       "messages": [
-        { "id": "blocked-result", "channel": "app", "speakerKey": "guide", "textKey": "blockedResult" },
-        { "id": "villain-frustrated", "channel": "chat", "speakerKey": "villain", "textKey": "villainFrustrated" }
+        {
+          "id": "safe-result",
+          "channel": "app",
+          "speakerKey": "safe-result",
+          "textKey": "safe-result"
+        },
+        {
+          "id": "villain-blocked",
+          "channel": "app",
+          "speakerKey": "villain-blocked",
+          "textKey": "villain-blocked"
+        }
       ],
       "actions": [
-        { "id": "call-card-after-hangup", "labelKey": "callCardNumber", "kind": "call-card", "nextSceneId": "verified", "score": 20, "qualifiers": ["verified"] },
-        { "id": "replay-safe", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" }
+        {
+          "id": "check-card",
+          "labelKey": "check-card",
+          "kind": "call-card",
+          "nextSceneId": "verified",
+          "score": 20,
+          "qualifiers": [
+            "verified"
+          ]
+        },
+        {
+          "id": "replay-safe",
+          "labelKey": "replay-safe",
+          "kind": "navigate",
+          "nextSceneId": "home"
+        }
       ],
-      "ending": { "kind": "safe", "qualifiers": ["survived"], "rewindAvailable": false }
+      "reflectionKey": "safe",
+      "ending": {
+        "kind": "safe",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": false
+      }
     },
     {
       "id": "verified",
       "view": "outcome",
       "channel": "app",
       "messages": [
-        { "id": "verified-result", "channel": "app", "speakerKey": "guide", "textKey": "verifiedResult" },
-        { "id": "villain-frustrated", "channel": "chat", "speakerKey": "villain", "textKey": "villainFrustrated" }
+        {
+          "id": "verified-result",
+          "channel": "app",
+          "speakerKey": "verified-result",
+          "textKey": "verified-result"
+        }
       ],
       "actions": [
-        { "id": "report-caller", "labelKey": "reportCaller", "kind": "report", "nextSceneId": "reported", "score": 25, "qualifiers": ["reported"] },
-        { "id": "replay-verified", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" }
+        {
+          "id": "report-caller",
+          "labelKey": "report-caller",
+          "kind": "report",
+          "nextSceneId": "reported",
+          "score": 25,
+          "qualifiers": [
+            "reported"
+          ]
+        },
+        {
+          "id": "finish-verified",
+          "labelKey": "finish-verified",
+          "kind": "navigate",
+          "nextSceneId": "safe",
+          "score": 0,
+          "qualifiers": [
+            "survived"
+          ]
+        }
       ],
-      "ending": { "kind": "safe", "qualifiers": ["survived"], "rewindAvailable": false }
+      "reflectionKey": "verified",
+      "ending": {
+        "kind": "safe",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": false
+      }
     },
     {
       "id": "reported",
       "view": "outcome",
       "channel": "app",
       "messages": [
-        { "id": "reported-result", "channel": "app", "speakerKey": "guide", "textKey": "reportedResult" },
-        { "id": "villain-frustrated", "channel": "chat", "speakerKey": "villain", "textKey": "villainFrustrated" }
+        {
+          "id": "reported-result",
+          "channel": "app",
+          "speakerKey": "reported-result",
+          "textKey": "reported-result"
+        }
+      ],
+      "actions": [],
+      "reflectionKey": "reported",
+      "ending": {
+        "kind": "reported",
+        "qualifiers": [
+          "survived",
+          "reported"
+        ],
+        "rewindAvailable": false
+      }
+    },
+    {
+      "id": "data-end",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "data-result",
+          "channel": "app",
+          "speakerKey": "data-result",
+          "textKey": "data-result"
+        }
       ],
       "actions": [
-        { "id": "replay-reported", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" }
+        {
+          "id": "report-data",
+          "labelKey": "report-data",
+          "kind": "report",
+          "nextSceneId": "reported",
+          "score": 25,
+          "qualifiers": [
+            "reported"
+          ]
+        },
+        {
+          "id": "rewind-data",
+          "labelKey": "rewind-data",
+          "kind": "rewind",
+          "nextSceneId": "demo-id"
+        }
       ],
-      "ending": { "kind": "reported", "qualifiers": ["survived", "reported"], "rewindAvailable": false }
+      "reflectionKey": "data",
+      "ending": {
+        "kind": "safe",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": true
+      }
     },
     {
       "id": "loss",
       "view": "outcome",
       "channel": "app",
       "messages": [
-        { "id": "loss-result", "channel": "app", "speakerKey": "guide", "textKey": "lossResult" },
-        { "id": "loss-villain", "channel": "chat", "speakerKey": "villain", "textKey": "villainWin" }
+        {
+          "id": "loss-result",
+          "channel": "app",
+          "speakerKey": "loss-result",
+          "textKey": "loss-result"
+        },
+        {
+          "id": "loss-villain",
+          "channel": "app",
+          "speakerKey": "loss-villain",
+          "textKey": "loss-villain"
+        }
       ],
       "actions": [
-        { "id": "replay-loss", "labelKey": "replay", "kind": "navigate", "nextSceneId": "ringing" },
-        { "id": "rewind-loss", "labelKey": "rewind", "kind": "rewind" }
+        {
+          "id": "rewind-loss",
+          "labelKey": "rewind-loss",
+          "kind": "rewind",
+          "nextSceneId": "keypad"
+        }
       ],
-      "ending": { "kind": "loss", "qualifiers": [], "rewindAvailable": true }
+      "reflectionKey": "loss",
+      "ending": {
+        "kind": "loss",
+        "qualifiers": [],
+        "rewindAvailable": true
+      }
     }
   ],
-  "redFlagKeys": ["urgency", "threat", "otp-request"],
-  "starRules": [
-    { "stars": 1, "requires": ["survived"] },
-    { "stars": 2, "requires": ["survived", "moneySafe", "dataSafe"] },
-    { "stars": 3, "requires": ["survived", "moneySafe", "dataSafe", "reported"] }
+  "redFlagKeys": [
+    "urgency",
+    "otp",
+    "threat"
   ],
-  "scamCard": { "titleKey": "title", "trickKey": "trick", "warningKey": "warning", "defenseKey": "defense" }
+  "starRules": [
+    {
+      "stars": 1,
+      "requires": [
+        "survived"
+      ]
+    },
+    {
+      "stars": 2,
+      "requires": [
+        "survived",
+        "moneySafe",
+        "dataSafe"
+      ]
+    },
+    {
+      "stars": 3,
+      "requires": [
+        "survived",
+        "moneySafe",
+        "dataSafe",
+        "reported"
+      ]
+    }
+  ],
+  "scamCard": {
+    "titleKey": "cardTitle",
+    "trickKey": "cardTrick",
+    "warningKey": "cardWarning",
+    "defenseKey": "cardDefense"
+  }
 }

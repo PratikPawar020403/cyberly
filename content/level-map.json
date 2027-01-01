@@ -6,21 +6,21 @@
       "titleKey": "basics",
       "levels": [
         { "id": 1, "title": "The OTP call" },
-        { "id": 2, "title": "Lottery SMS" },
-        { "id": 3, "title": "Weak password" },
-        { "id": 4, "title": "KYC expiry link" },
-        { "id": 5, "title": "QR to receive money" },
-        { "id": 6, "title": "Mixed inbox" }
+        { "id": 2, "title": "KYC message" },
+        { "id": 3, "title": "QR refund" },
+        { "id": 4, "title": "Fake customer care" },
+        { "id": 5, "title": "Wedding invite file" },
+        { "id": 6, "title": "Friend in trouble" }
       ]
     },
     {
       "id": "B",
       "titleKey": "dailyLife",
       "levels": [
-        { "id": 7, "title": "UPI collect request" },
-        { "id": 8, "title": "Fake customer care number" },
-        { "id": 9, "title": "Screen sharing app" },
-        { "id": 10, "title": "Electricity cut tonight" },
+        { "id": 7, "title": "Paid tasks" },
+        { "id": 8, "title": "Lottery video" },
+        { "id": 9, "title": "Digital arrest" },
+        { "id": 10, "title": "Money is gone" },
         { "id": 11, "title": "Courier and customs fee" },
         { "id": 12, "title": "Wedding invite APK" }
       ]

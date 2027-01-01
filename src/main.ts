@@ -14,6 +14,7 @@ type Screen = "home" | "hero-select" | "map" | "level-loading" | "level" | "leve
 const mapData = levelMap as typeof levelMap & { implementedLevelIds?: number[] };
 const chapters = mapData.chapters as Chapter[];
 const implementedLevelIds = new Set(mapData.implementedLevelIds ?? [1]);
+const levelTestMode = new URLSearchParams(window.location.search).get("test") === "levels";
 const app = document.querySelector<HTMLDivElement>("#app");
 function readPreference(key: string): string | null {
   try { return window.localStorage.getItem(key); }
@@ -45,6 +46,14 @@ let savedScamCards: Array<{ id: number; title: string; trick: string; warning: s
 let settingsOpen = false;
 let unmountHome: (() => void) | null = null;
 
+function setSettingsOpen(open: boolean): void {
+  if (settingsOpen === open) return;
+  settingsOpen = open;
+  if (activeSession && currentScreen === "level") {
+    activeSession = open ? pauseCall(activeSession) : resumeCall(activeSession);
+  }
+}
+
 // Navigation hooks for the Cyberly home screen.
 const homeHooks: HomeHooks = {
   onPlay: () => {
@@ -58,7 +67,7 @@ const homeHooks: HomeHooks = {
     window.scrollTo({ top: 0, behavior: "smooth" });
   },
   onSettings: () => {
-    settingsOpen = true;
+    setSettingsOpen(true);
     render();
     root.querySelector<HTMLButtonElement>("[data-action='close-settings']")?.focus();
   },
@@ -159,6 +168,7 @@ function renderMap(copy: Copy): string {
         <button class="journey-cards-button" data-action="open-scam-cards" aria-label="${copy.scamCards}: ${progress.unlockedScamCardIds.length}">${copy.scamCards}<span>${progress.unlockedScamCardIds.length}</span></button>
         ${settingsButton(copy)}
       </header>
+      ${levelTestMode ? `<section class="level-test-panel" aria-label="${copy.testPanelTitle}"><label for="test-level-select">${copy.testPanelTitle}</label><select id="test-level-select" data-test-level>${[...implementedLevelIds].sort((a, b) => a - b).map((id) => `<option value="${id}">${copy.level} ${id}: ${escapeHtml(chapters.flatMap((item) => item.levels).find((item) => item.id === id)?.title ?? "")}</option>`).join("")}</select><button class="quiet-button" data-action="test-level-open">${copy.openTestLevel}</button></section>` : ""}
       <section class="journey-content">
         <div class="chapter-switcher" aria-label="${copy.chapterNavigation}">
           <button class="chapter-arrow" data-action="previous-chapter" aria-label="${copy.previousChapter}" ${currentChapterIndex === 0 ? "disabled" : ""}>
@@ -368,6 +378,9 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
   if (scene.view === "reply") {
     return `<section class="reply-screen" aria-labelledby="phone-scene-title"><h1 class="sr-only" id="phone-scene-title">${copy.channelCall}</h1><div class="reply-feed">${messageFeed}</div><div class="reply-actions">${actionButtons}</div></section>`;
   }
+  if (scene.view === "feed") {
+    return `<section class="phone-detail-screen feed-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon feed-icon" aria-hidden="true">▣</span><div><p>${escapeHtml(channels[scene.channel])}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.title)}</h1></div></div><div class="message-list feed-items">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
+  }
   if (scene.view === "sms") {
     return `<section class="phone-detail-screen sms-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon sms-icon">SMS</span><div><p>${copy.channelSms}</p><h1 id="phone-scene-title">${escapeHtml(text.bankName)}</h1></div></div>
       <div class="message-list sms-feed">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
@@ -438,12 +451,14 @@ function renderOutcomeBody(session: LevelSession, copy: Copy, messageFeed: strin
   const sceneText = text.scenes[scene.id];
   const actionButtons = renderSceneActions(scene.actions, sceneText.actions, session);
   const bestScore = Math.max(bestScoreFor(progress, session.pack.definition.id), session.score);
+  const reflection = scene.reflectionKey ? text.reflections?.[scene.reflectionKey] : undefined;
   return `<section class="outcome-screen outcome-${escapeHtml(scene.ending?.kind ?? "safe")}" aria-live="polite">
     <div class="outcome-burst" aria-hidden="true">✦</div><p class="phone-eyebrow">${copy.resultScore}</p>
     <strong class="final-score">${session.score}</strong>
     <small class="best-score-label">${copy.bestScore}: ${bestScore}</small>
     <div class="outcome-stars" aria-label="${starsEarned} ${copy.star}">${stars}</div>
     <div class="outcome-lines">${messageFeed}</div>
+    ${reflection ? `<section class="reflection-cards" aria-label="${copy.lessonHeading}"><h2>${copy.lessonHeading}</h2><article><strong>${copy.didWell}</strong><p>${escapeHtml(reflection.didWell)}</p></article><article><strong>${copy.whatCouldGoWrong}</strong><p>${escapeHtml(reflection.risk)}</p></article><article><strong>${copy.oneHabit}</strong><p>${escapeHtml(reflection.habit)}</p></article><article><strong>${copy.realLifeAction}</strong><p>${escapeHtml(reflection.realLife)}</p></article></section>` : ""}
     <button class="scam-flip${scamCardOpen ? " is-open" : ""}" data-action="flip-card" aria-label="${copy.flipCard}" aria-pressed="${scamCardOpen}">
       <span class="scam-card-inner"><span class="scam-card-front"><small>${copy.scamCard}</small><strong>${escapeHtml(text.scamCard.title)}</strong><span class="card-front-mark">✦</span></span>
       <span class="scam-card-back"><strong>${escapeHtml(text.scamCard.title)}</strong><span><b>${copy.trick}:</b> ${escapeHtml(text.scamCard.trick)}</span><span><b>${copy.warning}:</b> ${escapeHtml(text.scamCard.warning)}</span><span><b>${copy.defense}:</b> ${escapeHtml(text.scamCard.defense)}</span></span>
@@ -582,7 +597,7 @@ function playCallFeedback(): void {
 function bindSettingsEvents(): void {
   root.querySelector<HTMLElement>(".settings-backdrop")?.addEventListener("click", (event) => {
     if (event.target === event.currentTarget) {
-      settingsOpen = false;
+      setSettingsOpen(false);
       render();
     }
   });
@@ -593,7 +608,7 @@ function bindSettingsEvents(): void {
     render();
   });
   root.querySelector<HTMLButtonElement>("[data-action='close-settings']")?.addEventListener("click", () => {
-    settingsOpen = false;
+    setSettingsOpen(false);
     render();
   });
   root.querySelector<HTMLButtonElement>("[data-action='settings-sound']")?.addEventListener("click", () => {
@@ -606,7 +621,7 @@ function bindSettingsEvents(): void {
 function bindEvents(): void {
   root.querySelector<HTMLElement>(".settings-backdrop")?.addEventListener("click", (event) => {
     if (event.target === event.currentTarget) {
-      settingsOpen = false;
+      setSettingsOpen(false);
       render();
     }
   });
@@ -627,11 +642,11 @@ function bindEvents(): void {
     button.addEventListener("click", () => {
       const action = button.dataset.action;
       if (action === "open-settings") {
-        settingsOpen = true;
+        setSettingsOpen(true);
         render();
         root.querySelector<HTMLButtonElement>("[data-action='close-settings']")?.focus();
       } else if (action === "close-settings") {
-        settingsOpen = false;
+        setSettingsOpen(false);
         render();
       } else if (action === "settings-sound") {
         soundMuted = !soundMuted;
@@ -677,7 +692,7 @@ function bindEvents(): void {
       } else if (action === "home") {
         stopGameTicker();
         activeSession = null;
-        settingsOpen = false;
+        setSettingsOpen(false);
         scamCardLibraryOpen = false;
         currentScreen = "home";
         render();
@@ -685,6 +700,9 @@ function bindEvents(): void {
       } else if (action === "level" || action === "retry-level") {
         const levelId = Number(button.dataset.level);
         if (implementedLevelIds.has(levelId) && isLevelUnlocked(progress, levelId)) void openLevel(levelId);
+      } else if (action === "test-level-open" && levelTestMode) {
+        const levelId = Number(root.querySelector<HTMLSelectElement>("[data-test-level]")?.value);
+        if (implementedLevelIds.has(levelId)) void openLevel(levelId);
       } else if (action === "game-action" && activeSession) {
         const scene = currentScene(activeSession);
         const selectedAction = scene.actions.find((item) => item.id === button.dataset.actionId);
@@ -738,7 +756,7 @@ window.addEventListener("keydown", (event) => {
       render();
       root.querySelector<HTMLButtonElement>("[data-action='open-scam-cards']")?.focus();
     } else if (settingsOpen) {
-      settingsOpen = false;
+      setSettingsOpen(false);
       render();
     }
   }
