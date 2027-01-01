@@ -1,7 +1,7 @@
 import levelMap from "../content/level-map.json";
 import { uiCopy, type Language } from "./content/ui-copy";
 import { mountHomeScreen, renderHomeScreen, type HomeHooks } from "./home-screen";
-import { advanceSession, backspace, callElapsedSeconds, callIsLive, currentScene, loadLevel, pauseCall, performAction, resumeCall, sceneMessages, spotClue, startSession, starsFor, type Channel, type LevelSession, type LocalizedMessage, type MessageReference, type SceneAction } from "./level-engine";
+import { advanceSession, backspace, callElapsedSeconds, callIsLive, currentScene, currentVariant, loadLevel, pauseCall, performAction, resumeCall, sceneMessages, spotClue, startSession, starsFor, type Channel, type LevelSession, type LocalizedMessage, type MessageReference, type SceneAction } from "./level-engine";
 import { bestScoreFor, bestStarsFor, isLevelUnlocked, loadProgress, recordLevelEnding, saveProgress, type ProgressState } from "./progress-store";
 import "./style.css";
 
@@ -489,12 +489,14 @@ function renderSceneWidget(session: LevelSession, _copy: Copy): string {
 }
 
 function renderSceneActions(actions: SceneAction[], labels: Record<string, string>, session: LevelSession): string {
+  const scene = currentScene(session);
   return actions.map((action) => {
     if (action.once && session.actions.includes(action.id)) return "";
     if (action.kind === "rewind" && (!session.rewindSnapshot || session.rewindUsed)) return "";
     const kindClass = action.kind === "hang-up" || action.kind === "decline-call" ? " action-danger" : action.kind === "accept-call" ? " action-accept" : action.kind === "rewind" ? " action-rewind" : "";
-    const icon = action.kind === "accept-call" || action.kind === "call-card" || action.kind === "decline-call" || action.kind === "hang-up" ? "☎" : action.kind === "navigate" && action.id.includes("sms") ? "✉" : action.kind === "report" ? "⚑" : action.kind === "rewind" ? "↶" : action.kind === "argue" ? "…" : "→";
-    const circle = action.kind === "accept-call" || action.kind === "decline-call" || action.kind === "hang-up";
+    const isChatAction = action.id.includes("chat") || action.id.includes("task") || scene.channel === "chat";
+    const icon = isChatAction && action.kind === "accept-call" ? "💬" : action.kind === "accept-call" || action.kind === "call-card" || action.kind === "decline-call" || action.kind === "hang-up" ? "☎" : action.kind === "navigate" && action.id.includes("sms") ? "✉" : action.kind === "report" ? "⚑" : action.kind === "rewind" ? "↶" : action.kind === "argue" ? "…" : "→";
+    const circle = scene.view === "ringing" && (action.kind === "accept-call" || action.kind === "decline-call");
     return `<button class="device-action action-${escapeHtml(action.kind)}${kindClass}${circle ? " is-round-action" : ""}" data-action="game-action" data-action-id="${escapeHtml(action.id)}" aria-label="${escapeHtml(labels[action.id])}"><span class="action-icon" aria-hidden="true">${icon}</span><span class="action-label">${escapeHtml(labels[action.id])}</span></button>`;
   }).join("");
 }
