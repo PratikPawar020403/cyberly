@@ -1147,6 +1147,7 @@ body:has(.home-screen) {
 .call-actions .device-action.action-danger { border: 1px solid #dc6c68; }
 .reply-screen { min-height: 100%; display: flex; flex-direction: column; padding: 6px 2px 8px; }
 .reply-feed { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.reply-feed .sim-message { max-width: 90%; padding: 9px 11px; border: 1px solid #ffffff24; border-radius: 14px 14px 14px 4px; background: #263e5c; box-shadow: 0 4px 12px #050f1d20; }
 .reply-feed .message-chat { align-self: flex-end; background: #354c6b; }
 .reply-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding-top: 10px; }
 .feed-screen .phone-section-title { margin-bottom: 7px; }
@@ -1174,6 +1175,8 @@ body:has(.home-screen) {
 .phone-detail-screen .message-meta { color: #5e7186; }
 .phone-detail-screen .message-meta span:first-child { color: #315a86; }
 .phone-detail-screen .sim-message p { color: #1e344c; font-size: 12px; }
+.phone-detail-screen .clue-token { color: #63330f; background: #fff2c8; border-bottom: 2px dashed #9b5b25; }
+.phone-detail-screen .clue-found { color: #0c5146; border-bottom: 2px solid #116c5b; }
 .phone-action-list { margin-top: auto; padding-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .phone-detail-screen .device-action { min-height: 48px; border-color: #c0cedc; color: #173956; background: #e7edf5; }
 .phone-detail-screen .device-action.action-danger { border-color: #da8480; color: #762e35; background: #fae6e3; }
@@ -1209,7 +1212,7 @@ body:has(.home-screen) {
 .best-score-label { margin-top: 3px; color: #c2d0e0; font-size: 9px; }
 .outcome-stars { margin: 4px 0 8px; color: #ffdc70; font-size: 22px; letter-spacing: .1em; }
 .outcome-lines { width: 100%; margin-bottom: 8px; display: grid; gap: 6px; text-align: left; }
-.outcome-lines .sim-message { width: 100%; padding: 7px 9px; }
+.outcome-lines .sim-message { width: 100%; padding: 8px 10px; border: 1px solid #ffffff24; border-radius: 12px; background: #263e5c; box-shadow: 0 4px 12px #050f1d20; }
 .outcome-lines .message-chat { justify-self: end; background: #263f5f; }
 .scam-flip { width: 100%; min-height: 116px; margin: 0 0 9px; padding: 0; perspective: 900px; border: 0; border-radius: 13px; background: transparent; text-align: left; cursor: pointer; }
 .scam-card-inner { position: relative; min-height: 116px; display: block; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
