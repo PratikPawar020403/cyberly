@@ -1,0 +1,114 @@
+{
+  "title": "Paid tasks",
+  "bankName": "Loop · task reel",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "feed": {
+      "title": "Loop · short videos",
+      "messages": {
+        "volunteer": {
+          "speaker": "Community Library · genuine post",
+          "text": "The neighborhood library needs weekend volunteers. No fee; message the library desk."
+        },
+        "task-reel": {
+          "speaker": "QuickTask reel · fictional",
+          "text": "Earn 5,000 a day doing easy taps. Deposit 500 to unlock withdrawal.",
+          "cluePhrase": "5,000 a day"
+        }
+      },
+      "actions": {
+        "open-tasks": "See task terms",
+        "open-library": "Open genuine library post"
+      }
+    },
+    "terms": {
+      "title": "QuickTask · practice offer",
+      "messages": {
+        "deposit-terms": {
+          "speaker": "QuickTask · fictional",
+          "text": "Practice earnings are locked until a deposit is paid. The withdrawal rule is not shown.",
+          "cluePhrase": "deposit is paid"
+        }
+      },
+      "actions": {
+        "leave-task": "Leave without paying",
+        "report-task": "Report on Chakshu · practice",
+        "deposit-demo": "Pay practice deposit"
+      }
+    },
+    "safe": {
+      "title": "Task offer",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You kept the genuine no-fee library post and left the deposit offer."
+        }
+      },
+      "actions": {
+        "report": "Report on Chakshu · practice",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Practice withdrawal",
+      "messages": {
+        "loss-result": {
+          "speaker": "QuickTask · fictional",
+          "text": "The demo deposit was taken and practice withdrawal stayed locked."
+        }
+      },
+      "actions": {
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "easyIncome": "The reel promises unusually easy income.",
+    "deposit": "A deposit is required before earnings can be withdrawn."
+  },
+  "scamCard": {
+    "cardTitle": "Paid tasks",
+    "cardTrick": "Deposit to unlock earnings",
+    "cardWarning": "A task scam may show a reward, then demand a deposit.",
+    "cardDefense": "Do not pay to unlock promised earnings; report suspicious contact on Chakshu if no money is lost."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You left the deposit offer and kept the genuine volunteer post.",
+      "risk": "The deposit could grow while withdrawals stay blocked.",
+      "habit": "Do not pay to unlock a promised job reward.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "You inspected the task terms before acting.",
+      "risk": "A small first reward can be bait for larger deposits.",
+      "habit": "Read withdrawal rules before doing paid tasks.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You rejected and reported the deposit request.",
+      "risk": "Paying more may not unlock the promised earnings.",
+      "habit": "Treat upfront fees as a warning sign.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "The practice deposit was taken and withdrawal stayed locked.",
+      "risk": "The offer used easy income to ask for more money.",
+      "habit": "Never pay money to release promised task earnings.",
+      "realLife": "If real money was taken, call 1930 and your bank immediately."
+    }
+  }
+}
