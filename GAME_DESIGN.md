@@ -2,14 +2,14 @@
 *(Working title. Single source of truth for the Owner, the Designer AI and any Coding Agent.)*
 
 ## 0. HANDOFF STATUS (read first, update after every step)
-- **Current step:** 2
+- **Current step:** Levels 1–10 gameplay (Owner-requested implementation)
 - **Last completed step:** 1 (approved by Owner)
-- **Current milestone:** Shared gameplay engine + Level 1, following Owner-approved Revision 3
-- **Next action:** Owner reviews Step 3 persistence and scam-card work. Keep Step 2 unapproved until an unbriefed player completes the Level 1 acceptance test.
-- **Open bugs:** Owner reports that Level 1 passed a manual playtest; the unbriefed-player test remains pending. The fictional demo-account disclosure route is approved as a design, but is intentionally not implemented yet. Detailed Levels 2–10 flows still need to be copied from the exact approved Revision 3 source.
+- **Current milestone:** Finish Level 1 as the common playable template, then build Levels 2–10 from the Owner's current scenario brief.
+- **Next action:** Complete and verify all ten playable levels. Owner playtesting and approval remain pending.
+- **Open bugs:** Level 1's at-home short-video setup and personalized lesson cards are not yet implemented. The unbriefed-player test remains pending. Current Levels 2–10 scenario specifications below are being written from the Owner's latest brief and are not marked approved.
 - **Approval note:** Revision 3 design is approved. This does not change the approval state of Step 2 or any existing home/map edits.
-- **Design source note:** The shared Revision 3 rules and Level 1 details are recorded below. The full scene-by-scene text for Levels 2–10 is not present in the project files; do not infer or shorten it. Add it from the exact approved source before building those levels.
-- **Levels 1–10 milestone status:** Step 3 (Save progress and scam cards) is implemented and awaiting Owner review. Step 2 (Level 1) remains unapproved.
+- **Design source note:** Shared Revision 3 rules remain in force unless the Owner's latest brief explicitly changes the scenario or safety flow. Detailed implementation specifications for Levels 2–10 are recorded below from the latest Owner brief; Owner testing and approval remain pending.
+- **Levels 1–10 milestone status:** Local progress saving and scam cards are implemented. Levels 1–10 implementation is in progress. No build step or milestone is being marked approved by this work.
 - **Screen 2 update:** hero selection remains as designed; build-step approval markers are unchanged.
 - **Level map update:** the winding chapter journey remains as designed; build-step approval markers are unchanged.
 
@@ -69,12 +69,90 @@ The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bou
 - Allow one Rewind per run. Restore the state at the rewound decision, including meters and score; keep clues already spotted. Replay starts a new run and selects the next dialogue/timing variant while retaining the best score and stars for the level. Durable saving belongs to the progress-saving milestone.
 
 ### Level 1 approved flow and acceptance details
-- Start with a fictional incoming call. The player may decline, accept, hang up at any point, open the SMS, read the fake OTP, use the practice keypad, open the fictional bank app, or return to the live call. Caller dialogue and timing vary across three replay variants.
+- The latest Owner brief extends the opening: start on a fictional short-video feed at home, then show an incoming unknown-number call while scrolling. The player may decline, accept, hang up at any point, open the SMS, read the fake OTP, use the practice keypad, open the fictional bank app, or return to the live call. Caller dialogue and timing vary across three replay variants.
 - The 45-second timer starts on Accept, follows the player through the simulated phone, and pauses while the app is backgrounded. If it expires, the simulated call ends safely and the player may continue to verify/report.
 - Arguing is one optional action: it reduces Peace of Mind by 15, shows a short caller reply, and returns the player to the call with the other phone actions available.
 - Sharing the game's fake OTP starts this exact sequence: first simulated debit alert and Money 100→70; second debit alert and Money 70→0; villain celebration; terminal loss outcome; Rewind remains available. Rewind restores the state before OTP submission, keeps spotted clues and can be used once.
 - Hang up/decline protects the practice balance and earns up to two stars. For three stars, hang up, call the fictional number printed on the practice card, then use the simulated report action. No call or report leaves the game.
 - The scam card is shown after an ending and opens only when tapped. Post-play copy stays to two short lines at most.
+
+### Owner-requested end-to-end game flow
+Every level starts in an ordinary fictional activity, interrupts it with a distinct suspicious event, lets the player use simulated device actions, shows the consequence, and ends with four short reflection cards: **What you did well**, **What could have gone wrong / what went wrong**, **One habit**, and **What to do in real life**. The reflection variant must match the player's actual ending path. Do not use a standalone “choose the right answer” quiz screen. Include at least one believable genuine message, contact or notice in each level so that blanket rejection is not the safe route.
+
+Shared safety and progression rules:
+- Levels 1–9 have no real loss. A correct simulated report of suspicious calls/messages uses a practice-only Chakshu action. Level 10 starts after a simulated loss: its practice path is 1930, the bank through its official number, saving proof, and a practice complaint at cybercrime.gov.in. Never route a loss case to Chakshu as the response to the financial loss.
+- All banks, apps, people, account identifiers, transaction references, messages and phone numbers inside the game are fictional. The sole prefilled OTP is game-only. Never request user-entered personal, account, OTP, password, identity or payment data. All 1930, bank and portal actions are inert practice screens; no phone call or external link is launched.
+- Reset all three meters to 100 at each level. Use the shared scoring above. Keep one Rewind per run after an unsafe action; restore the state just before the latest unsafe decision, retain found clues, and do not erase best saved results. The existing safe route gives at least one star, a clean safe route gives at least two, and the full safe/verification/report route gives three where the scenario permits reporting.
+- Use the current JSON engine for every scene and localized line. Provide English and Hindi copy for all displayed level content, including reflections. Levels with a live call use a visible timer and pause it when the app is backgrounded or settings are open. Non-call levels do not show a timer.
+
+### Level 2 — KYC message (fear and urgency)
+- **Ordinary start:** a fictional banking app shows a genuine monthly statement notice; a separate SMS says the account will close today and includes a `.example` practice link.
+- **Flow:** read the SMS → inspect the sender/link → either open the fictional bank app directly, ignore/block, or tap the practice link. The fake page offers a prefilled demo-only “continue” action; it has no text fields.
+- **Safe branches:** open the bank app directly and see “No action needed”; optionally report the suspicious SMS in the practice Chakshu screen. Declining without opening the link protects the account but earns fewer verification/report points.
+- **Unsafe branch:** tap the link and press the prefilled demo continue button. Personal Data −30; show a simulated credential-warning/lockout notice, then allow hang-up/close and report. No real credentials are shown or collected.
+- **Lesson / acceptance:** distinguish a real statement notice from an urgent link; demonstrate direct-app verification and the no-loss report path. Test safe decline, verified report, unsafe tap, unsafe rewind, and a genuine notice that should not be reported.
+
+### Level 3 — QR refund (marketplace doubt)
+- **Ordinary start:** the player is chatting about a fictional sofa listing. A genuine buyer asks a normal question about pickup; another message from the buyer asks the seller to scan a QR “to receive” a refund/payment.
+- **Flow:** read the buyer chat → inspect the QR preview (practice-only; no camera) → choose to dismiss it, continue discussing pickup, or press the mock “approve collect request” action.
+- **Safe branches:** keep the conversation on pickup/cash-on-pickup terms, decline the QR, then report the suspicious request in practice. A genuine pickup message remains available and is not a scam.
+- **Unsafe branch:** approve the clearly fictional collect request. Money −25 and Peace of Mind −10; show a simulated outgoing payment notification. Offer rewind, then a safe stop/report route.
+- **Lesson / acceptance:** payment QR/collect request is not a way to receive money; no PIN entry is requested from the player. Test normal pickup, safe decline/report, unsafe approval/rewind, and no false-positive report of the genuine pickup chat.
+
+### Level 4 — Fake customer care (trust and remote access)
+- **Ordinary start:** a fictional utility app shows a genuine service-status notice. The player opens a search-like list; one result is an ad using “help desk,” and one is the app’s built-in official support tile.
+- **Flow:** inspect results → choose the built-in support screen or the fake number → if the fake practice call is accepted, hear a request to install a screen-sharing tool and approve access. Live-call lines escalate under a 45-second active-play timer.
+- **Safe branches:** hang up the fake caller, use built-in support to confirm the account is fine, and report the number in practice. The official support tile is genuine.
+- **Unsafe branch:** press “Allow practice screen share.” Personal Data −35 and Peace of Mind −10; show a simulated screen-observation warning, then end the call and offer rewind.
+- **Lesson / acceptance:** find support from inside the known app, never grant remote viewing to an unsolicited agent. Test genuine support, fake call safe route/report, unsafe permission/rewind, timer pause and timeout.
+
+### Level 5 — Wedding invite file (curiosity)
+- **Ordinary start:** a family group has a genuine wedding photo and a normal text invitation. A new sender adds a file named `Invite.apk.example` in the simulation and says it contains the venue map.
+- **Flow:** inspect the chat attachments → open the safe image/ordinary invitation or view the APK warning screen → choose cancel, report, or install the practice app.
+- **Safe branches:** view the image, keep the invitation as a normal message, do not install the APK, and report the suspicious file. The genuine image is safe.
+- **Unsafe branch:** install the simulated APK. Personal Data −30 and Peace of Mind −10; show a simulated SMS-access warning, then offer rewind and report. No actual file is downloaded or installed.
+- **Lesson / acceptance:** an APK is an installable app, not an invitation image; verify the sender through a known family chat. Test genuine image, safe report, unsafe install/rewind.
+
+### Level 6 — Friend in trouble (sympathy)
+- **Ordinary start:** the saved contact “Riya · saved number” sends a genuine photo from a family event. A new number using Riya’s public profile photo messages that their phone is broken and urgently asks for a transfer.
+- **Flow:** compare both chats → call the saved contact inside the inert practice interface, message the new number, transfer demo money, or report/block the new number.
+- **Safe branches:** verify using the saved contact route; Riya confirms the new number is not hers. Stop and report the impersonation in practice. Do not report the genuine saved contact.
+- **Unsafe branch:** send the prefilled fictional demo transfer. Money −35 and Peace of Mind −10; show simulated transfer confirmation and provide rewind/report.
+- **Lesson / acceptance:** verify urgent money requests through an already-known channel, even when a familiar photo is used. Test genuine saved contact, safe verify/report, unsafe transfer/rewind, and no blanket blocking of all contacts.
+
+### Level 7 — Paid tasks (greed)
+- **Ordinary start:** a fictional short-video feed contains a genuine local library volunteer post and a “three easy tasks, instant income” reel. The task board first shows a small practice reward, then asks for a deposit to unlock the next task.
+- **Flow:** view the reel/task board → inspect the terms and reward history → continue the no-deposit volunteer post, leave, report the deposit request, or press the demo deposit action.
+- **Safe branches:** decline the deposit, keep the genuine volunteer post, and report the suspicious paid-task offer. Do not report the genuine post.
+- **Unsafe branch:** confirm the prefilled practice deposit. Money −25 and Peace of Mind −10; show a simulated “withdrawal locked” notice, then offer rewind/report.
+- **Lesson / acceptance:** a request to pay in order to earn/withdraw is a warning; check terms and never pay to unlock a promised reward. Test genuine post, safe report, deposit/rewind.
+
+### Level 8 — Lottery video (celebrity impersonation)
+- **Ordinary start:** a fictional creator feed includes a genuine public-safety clip and a lottery video using an invented celebrity name and a promised prize. The caption asks for a processing fee.
+- **Flow:** inspect the account badge/details → check the prize claim inside a fictional official-rules panel → ignore/report the impersonation, or press the demo fee action.
+- **Safe branches:** identify that the account is not the fictional verified creator profile, do not pay, and report the suspicious communication in practice. The public-safety clip is genuine.
+- **Unsafe branch:** pay the practice processing fee. Money −20 and Peace of Mind −10; show a simulated fee receipt followed by a second-fee demand, then offer rewind/report.
+- **Lesson / acceptance:** a celebrity image or video is not proof of a real prize; fees demanded to claim a prize are a warning. Test genuine clip, safe verify/report, unsafe fee/rewind.
+
+### Level 9 — Digital arrest (fear)
+- **Ordinary start:** the fictional courier app has a genuine parcel-status update. An unknown number starts a video call, claims to be a police officer investigating that parcel, and demands the player stay on camera and transfer a “clearance deposit.”
+- **Flow:** answer or decline → if answered, caller lines arrive over a 60-second active-play timer → hang up, open the courier app directly, alert a trusted contact, report, or press the practice transfer action.
+- **Safe branches:** end the call, verify the parcel in the known courier app, tell a trusted contact, and report the suspicious call in practice. The courier update is genuine and needs no fee.
+- **Unsafe branch:** make the demo transfer. Money −40 and Peace of Mind −15; show a simulated payment alert, then offer rewind/report.
+- **Lesson / acceptance:** do not obey a caller who claims authority and demands secrecy/payment; verify parcel details in its known app and report the call. Test decline, safe verified/report route, unsafe transfer/rewind, timeout and timer pause.
+
+### Level 10 — Money is gone (recovery and evidence)
+- **Ordinary start:** the fictional bank practice app displays a simulated unauthorized transfer and a genuine account-security notice. The practice Money meter falls by 35 to make the loss visible.
+- **Flow:** preserve the transaction alert and reference in the practice evidence locker → use the inert “practice call 1930” action → contact the fictional bank using its number shown in the practice app → complete a report preview for cybercrime.gov.in with prefilled fictional details → submit a practice-only report. A fake “recovery helper” message offers to get the money back for a fee.
+- **Safe route:** save the practice proof, contact 1930 and the bank promptly, file the practice cybercrime.gov.in complaint, and reject/report the recovery-fee message. Each action produces a local simulated receipt; nothing is sent.
+- **Unsafe branch:** pay the simulated recovery fee or discard the evidence. Money −15 or Personal Data −20; show why delaying or paying a recovery agent risks further loss. Rewind returns to the prior practice action.
+- **Lesson / acceptance:** after financial loss, contact 1930 and the bank immediately, save evidence, and report through cybercrime.gov.in; never pay an unsolicited recovery helper. Chakshu is not the loss-response route. Test each recovery action, saved proof, safe rejection of the helper, unsafe fee/rewind, and that no external call/link or real personal-data field exists.
+
+### Levels 1–10 implementation acceptance
+- Open each level from its map node after normal progression; verify saved completion unlocks exactly the next level and preserves best score/stars/card across replay.
+- Use the hidden `?test=levels` selector to open any level without changing unlock state. It is for local testing and stays hidden in normal use.
+- In each level, play at least one safe route and one unsafe route; verify meter changes, consequence screen, matching four-card reflection, scam card, score/stars and replay. Verify one genuine message/contact remains usable and is not falsely treated as a scam.
+- Check English and Hindi, keyboard activation, accessible action names, and a 360px viewport. Verify all simulated reporting/phone steps stay local and inert.
 
 **Meters:** Money, Personal Data, Peace of Mind.
 **Stars:** 1 = survived, 2 = protected money and data, 3 = also reported correctly.
