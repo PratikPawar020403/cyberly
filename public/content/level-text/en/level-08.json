@@ -1,0 +1,131 @@
+{
+  "title": "Lottery video",
+  "bankName": "Loop · creator feed",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "feed": {
+      "title": "Loop · creator feed",
+      "messages": {
+        "safety-clip": {
+          "speaker": "Nisha Creates · genuine clip",
+          "text": "A real community creator shares a free road-safety tip."
+        },
+        "lottery": {
+          "speaker": "PrizeStar · fictional video",
+          "text": "The fictional celebrity Dev Arora picked YOU. Claim 100,000 coins: pay a 499 processing fee.",
+          "cluePhrase": "picked YOU"
+        }
+      },
+      "actions": {
+        "inspect-account": "Inspect creator account",
+        "keep-watching": "Keep genuine clip"
+      }
+    },
+    "account": {
+      "title": "PrizeStar · account details",
+      "messages": {
+        "account-check": {
+          "speaker": "Practice account check",
+          "text": "This is a new fictional account, not the creator's known practice profile."
+        },
+        "fee-copy": {
+          "speaker": "PrizeStar · fictional",
+          "text": "Pay the fee first to release your prize.",
+          "cluePhrase": "Pay the fee first"
+        }
+      },
+      "actions": {
+        "verify-account": "Check details · practice",
+        "report-video": "Report on Chakshu · practice",
+        "pay-fee": "Pay demo fee"
+      }
+    },
+    "verified": {
+      "title": "Practice creator check",
+      "messages": {
+        "not-real": {
+          "speaker": "Practice check",
+          "text": "This prize campaign is not listed on the known practice creator page."
+        }
+      },
+      "actions": {
+        "report-after-check": "Report on Chakshu · practice",
+        "finish": "Leave video"
+      }
+    },
+    "safe": {
+      "title": "Prize video",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You kept watching the genuine clip and did not pay a prize fee."
+        }
+      },
+      "actions": {
+        "report": "Report on Chakshu · practice",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Practice fee receipt",
+      "messages": {
+        "loss-result": {
+          "speaker": "PrizeStar · fictional",
+          "text": "The demo fee was paid. A second practice fee was requested."
+        }
+      },
+      "actions": {
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "celebrity": "An invented celebrity image is used as proof.",
+    "fee": "A processing fee is required to claim a prize."
+  },
+  "scamCard": {
+    "cardTitle": "The lottery video",
+    "cardTrick": "Prize fee and impersonation",
+    "cardWarning": "A fabricated celebrity video can promise a prize in return for a fee.",
+    "cardDefense": "Check the account independently and never pay a prize-processing fee."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You did not pay to claim the video prize.",
+      "risk": "A copied face could make the offer feel real.",
+      "habit": "Do not trust a prize claim based on an image alone.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "You checked the fictional account details first.",
+      "risk": "The fee request was the warning sign.",
+      "habit": "Treat “pay to claim” as a reason to stop.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You checked the account and reported the fee request.",
+      "risk": "A second fee could follow the first.",
+      "habit": "Keep prize claims separate from payment decisions.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "A simulated fee was paid, then another fee was demanded.",
+      "risk": "The prize video used a celebrity look to build trust.",
+      "habit": "Never pay a fee to release a prize.",
+      "realLife": "If real money was taken, call 1930 and your bank immediately."
+    }
+  }
+}
