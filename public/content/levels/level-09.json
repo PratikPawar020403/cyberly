@@ -1,0 +1,337 @@
+{
+  "id": 9,
+  "chapter": "B",
+  "titleKey": "title",
+  "trickType": "Fear and authority",
+  "startSceneId": "parcel",
+  "callDurationSeconds": 60,
+  "clueBonus": 10,
+  "initialMeters": {
+    "money": 100,
+    "data": 100,
+    "peace": 100
+  },
+  "scenes": [
+    {
+      "id": "parcel",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "parcel-real",
+          "channel": "app",
+          "speakerKey": "parcel-real",
+          "textKey": "parcel-real"
+        },
+        {
+          "id": "video-invite",
+          "channel": "app",
+          "speakerKey": "video-invite",
+          "textKey": "video-invite"
+        }
+      ],
+      "actions": [
+        {
+          "id": "decline-direct",
+          "labelKey": "decline-direct",
+          "kind": "decline-call",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        },
+        {
+          "id": "answer",
+          "labelKey": "answer",
+          "kind": "navigate",
+          "nextSceneId": "ringing"
+        }
+      ]
+    },
+    {
+      "id": "ringing",
+      "view": "ringing",
+      "channel": "call",
+      "messages": [
+        {
+          "id": "ring",
+          "channel": "call",
+          "speakerKey": "ring",
+          "textKey": "ring"
+        }
+      ],
+      "actions": [
+        {
+          "id": "accept-call",
+          "labelKey": "accept-call",
+          "kind": "accept-call",
+          "nextSceneId": "call"
+        },
+        {
+          "id": "decline-call",
+          "labelKey": "decline-call",
+          "kind": "decline-call",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "view": "call",
+      "channel": "call",
+      "messages": [
+        {
+          "id": "claim",
+          "channel": "call",
+          "speakerKey": "claim",
+          "textKey": "claim",
+          "flagKey": "authority"
+        },
+        {
+          "id": "secrecy",
+          "channel": "call",
+          "speakerKey": "secrecy",
+          "textKey": "secrecy",
+          "flagKey": "secrecy"
+        },
+        {
+          "id": "claim-b",
+          "channel": "call",
+          "speakerKey": "claim-b",
+          "textKey": "claim-b"
+        },
+        {
+          "id": "secrecy-b",
+          "channel": "call",
+          "speakerKey": "secrecy-b",
+          "textKey": "secrecy-b",
+          "flagKey": "secrecy"
+        }
+      ],
+      "actions": [
+        {
+          "id": "hang-up",
+          "labelKey": "hang-up",
+          "kind": "hang-up",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        },
+        {
+          "id": "send-fee",
+          "labelKey": "send-fee",
+          "kind": "navigate",
+          "nextSceneId": "loss",
+          "score": -20,
+          "effects": {
+            "money": -40,
+            "peace": -15
+          },
+          "unsafe": true
+        }
+      ],
+      "timeout": {
+        "nextSceneId": "safe",
+        "qualifiers": [
+          "survived"
+        ]
+      },
+      "timelineVariants": [
+        {
+          "id": "replay-1",
+          "events": [
+            {
+              "atSecond": 0,
+              "messageId": "claim"
+            },
+            {
+              "atSecond": 18,
+              "messageId": "secrecy"
+            }
+          ]
+        },
+        {
+          "id": "replay-2",
+          "events": [
+            {
+              "atSecond": 0,
+              "messageId": "claim-b"
+            },
+            {
+              "atSecond": 18,
+              "messageId": "secrecy-b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verified",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "parcel-check",
+          "channel": "app",
+          "speakerKey": "parcel-check",
+          "textKey": "parcel-check"
+        }
+      ],
+      "actions": [
+        {
+          "id": "report-call",
+          "labelKey": "report-call",
+          "kind": "report",
+          "nextSceneId": "reported",
+          "score": 25,
+          "qualifiers": [
+            "reported"
+          ]
+        },
+        {
+          "id": "finish-check",
+          "labelKey": "finish-check",
+          "kind": "navigate",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "safe-result",
+          "channel": "app",
+          "speakerKey": "safe-result",
+          "textKey": "safe-result"
+        }
+      ],
+      "actions": [
+        {
+          "id": "verify",
+          "labelKey": "verify",
+          "kind": "navigate",
+          "nextSceneId": "verified",
+          "score": 20,
+          "qualifiers": [
+            "verified"
+          ]
+        },
+        {
+          "id": "replay",
+          "labelKey": "replay",
+          "kind": "navigate",
+          "nextSceneId": "parcel"
+        }
+      ],
+      "reflectionKey": "safe",
+      "ending": {
+        "kind": "safe",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": false
+      }
+    },
+    {
+      "id": "reported",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "report-result",
+          "channel": "app",
+          "speakerKey": "report-result",
+          "textKey": "report-result"
+        }
+      ],
+      "actions": [],
+      "reflectionKey": "reported",
+      "ending": {
+        "kind": "reported",
+        "qualifiers": [
+          "survived",
+          "reported"
+        ],
+        "rewindAvailable": false
+      }
+    },
+    {
+      "id": "loss",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "loss-result",
+          "channel": "app",
+          "speakerKey": "loss-result",
+          "textKey": "loss-result"
+        }
+      ],
+      "actions": [
+        {
+          "id": "rewind",
+          "labelKey": "rewind",
+          "kind": "rewind",
+          "nextSceneId": "call"
+        }
+      ],
+      "reflectionKey": "loss",
+      "ending": {
+        "kind": "loss",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": true
+      }
+    }
+  ],
+  "redFlagKeys": [
+    "authority",
+    "secrecy"
+  ],
+  "starRules": [
+    {
+      "stars": 1,
+      "requires": [
+        "survived"
+      ]
+    },
+    {
+      "stars": 2,
+      "requires": [
+        "survived",
+        "moneySafe",
+        "dataSafe"
+      ]
+    },
+    {
+      "stars": 3,
+      "requires": [
+        "survived",
+        "moneySafe",
+        "dataSafe",
+        "reported"
+      ]
+    }
+  ],
+  "scamCard": {
+    "titleKey": "cardTitle",
+    "trickKey": "cardTrick",
+    "warningKey": "cardWarning",
+    "defenseKey": "cardDefense"
+  }
+}

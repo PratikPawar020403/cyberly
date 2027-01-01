@@ -1,0 +1,152 @@
+{
+  "title": "Digital arrest",
+  "bankName": "ParcelPath practice",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "parcel": {
+      "title": "ParcelPath · tracking",
+      "messages": {
+        "parcel-real": {
+          "speaker": "ParcelPath · genuine notice",
+          "text": "Your parcel is at the local hub. No payment is due."
+        },
+        "video-invite": {
+          "speaker": "Phone · practice",
+          "text": "Unknown number is calling about this parcel."
+        }
+      },
+      "actions": {
+        "decline-direct": "Decline unknown call",
+        "answer": "View incoming call"
+      }
+    },
+    "ringing": {
+      "title": "Unknown video call",
+      "messages": {
+        "ring": {
+          "speaker": "Phone",
+          "text": "Unknown number · video call"
+        }
+      },
+      "actions": {
+        "accept-call": "Answer",
+        "decline-call": "Decline"
+      }
+    },
+    "call": {
+      "title": "Video caller",
+      "messages": {
+        "claim": {
+          "speaker": "Caller · fictional video",
+          "text": "I am an officer. Your parcel is linked to a case.",
+          "cluePhrase": "I am an officer"
+        },
+        "secrecy": {
+          "speaker": "Caller · fictional video",
+          "text": "Do not tell anyone. Send a clearance deposit now.",
+          "cluePhrase": "Do not tell anyone"
+        },
+        "claim-b": {
+          "speaker": "Caller · fictional video",
+          "text": "Stay on video while we investigate your parcel."
+        },
+        "secrecy-b": {
+          "speaker": "Caller · fictional video",
+          "text": "Transfer the practice clearance fee to close this case.",
+          "cluePhrase": "Transfer"
+        }
+      },
+      "actions": {
+        "hang-up": "End video call",
+        "send-fee": "Send demo clearance fee"
+      }
+    },
+    "verified": {
+      "title": "ParcelPath · practice tracking",
+      "messages": {
+        "parcel-check": {
+          "speaker": "ParcelPath · genuine app",
+          "text": "The parcel is at the local hub. The courier does not request a clearance fee."
+        }
+      },
+      "actions": {
+        "report-call": "Report on Chakshu · practice",
+        "finish-check": "Close tracking"
+      }
+    },
+    "safe": {
+      "title": "Video call ended",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You ended the call and kept the parcel check inside its known app."
+        }
+      },
+      "actions": {
+        "verify": "Check parcel app",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Practice transfer",
+      "messages": {
+        "loss-result": {
+          "speaker": "Practice bank",
+          "text": "A simulated clearance transfer was sent. No real money moved."
+        }
+      },
+      "actions": {
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "authority": "The caller claims police authority on a video call.",
+    "secrecy": "The caller demands secrecy and a transfer."
+  },
+  "scamCard": {
+    "cardTitle": "Digital arrest",
+    "cardTrick": "Authority pressure over video call",
+    "cardWarning": "A fake officer may demand payment and pressure you to stay isolated on a call.",
+    "cardDefense": "End the call, verify independently, and report the communication on Chakshu if no money is lost."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You ended the unexpected video call.",
+      "risk": "The parcel story was used to create fear and urgency.",
+      "habit": "Do not transfer money to satisfy an unknown caller.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "You checked the parcel in the known practice app.",
+      "risk": "A caller’s uniform or video does not verify their claim.",
+      "habit": "Verify important claims in a second channel.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You checked the parcel and reported the suspicious call.",
+      "risk": "A transfer could have gone to a stranger under pressure.",
+      "habit": "End calls that demand secrecy or payment.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "The practice transfer was sent during the video call.",
+      "risk": "Fear and authority were used to rush the decision.",
+      "habit": "Pause and verify before moving money.",
+      "realLife": "If real money was taken, call 1930 and your bank immediately."
+    }
+  }
+}
