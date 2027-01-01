@@ -4,13 +4,13 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** Levels 1–10 gameplay (Owner-requested implementation)
 - **Last completed step:** 1 (approved by Owner)
-- **Current milestone:** Level 5 is implemented; Level 6 is next in the requested sequence.
-- **Next action:** Finish Levels 6–10 one at a time, run the automated routes after each, and leave owner playtesting pending.
+- **Current milestone:** Level 6 is implemented; Level 7 is next in the requested sequence.
+- **Next action:** Finish Levels 7–10 one at a time, run the automated routes after each, and leave owner playtesting pending.
 - **Open issues:** Automated engine route and production build checks pass. Hands-on browser/device playtesting, accessibility observation and the unbriefed-player test remain pending. No approval status is changed by this implementation.
 - **Approval note:** Revision 3 design is approved. This does not change the approval state of Step 2 or any existing home/map edits.
 - **Design source note:** Shared Revision 3 rules remain in force unless the Owner's latest brief explicitly changes the scenario or safety flow. Detailed implementation specifications for Levels 2–10 are recorded below from the latest Owner brief; Owner testing and approval remain pending.
-- **Latest level checkpoint:** Level 4 — `306d14e`; Level 5 is the current checkpoint.
-- **Levels 1–10 milestone status:** Levels 1–5 are playable in the shared JSON engine with English/Hindi content. Build and automated safe/unsafe/report route checks pass; all approval markers remain unchanged.
+- **Latest level checkpoint:** Level 5 — `7903848`; Level 6 is the current checkpoint.
+- **Levels 1–10 milestone status:** Levels 1–6 are playable in the shared JSON engine with English/Hindi content. Build and automated safe/unsafe/report route checks pass; all approval markers remain unchanged.
 - **Screen 2 update:** hero selection remains as designed; build-step approval markers are unchanged.
 - **Level map update:** the winding chapter journey remains as designed; build-step approval markers are unchanged.
 
@@ -63,9 +63,7 @@ The player is **Sharma ji** or **Sunita ji** (player's choice), who has just bou
 - Reset Money, Personal Data and Peace of Mind to 100 at the start of each level. Meters do not carry between levels.
 - If any meter reaches zero, lock further gameplay actions and show the level's terminal outcome. Keep the one-per-run Rewind action available when that level provides it.
 - A two-tap unsafe interaction counts as one unsafe action for the unsafe-action point penalty.
-- Shared scoring for Levels 1–5 and 7–10: +10 for each distinct spotted clue (up to 30 clue points), +25 for a safe action, +20 for verification, +25 for a correct simulated report, and -20 for an unsafe action or -10 for an incorrect report. Clamp the score to 0–100.
-- Level 6 uses its special classification scoring: +10 for each correctly classified message, +5 for each valid red flag (up to 30), +20 for correct reporting, -15 for a false positive, -10 for a missed fraudulent message and -20 for an unsafe action. Clamp the score to 0–100.
-- Level 6 three-star acceptance is strict: classify all six messages correctly, keep Money and Data at 100, report all three fraudulent messages, leave all genuine messages unreported, and take no unsafe actions.
+- Shared scoring for the current Owner-requested Levels 1–10 scenarios: +10 for each distinct spotted clue (up to 30 clue points), +25 for a safe action, +20 for verification, +25 for a correct simulated report, and -20 for an unsafe action or -10 for an incorrect report. Clamp the score to 0–100. The new Level 6 “Friend in trouble” flow uses these shared rules; the older mixed-inbox classification concept is not part of this 1–10 implementation.
 - Timers use active play time. Pause them when the app is backgrounded or settings are open; resume when play resumes. A timeout follows the level's explicit JSON outcome.
 - Allow one Rewind per run. Restore the state at the rewound decision, including meters and score; keep clues already spotted. Replay starts a new run and selects the next dialogue/timing variant while retaining the best score and stars for the level. Durable saving belongs to the progress-saving milestone.
 
@@ -271,7 +269,7 @@ This roadmap is separate from the original 30-level build steps above. A milesto
 - [ ] **Milestone 2. Persist the complete specification.** The shared rules and Level 1–10 scenarios, actions, branches, consequences and acceptance checks are recorded above. The original 30-level roadmap is preserved. This milestone remains unchecked pending Owner review.
 - [ ] **Milestone 3. Save progress and scam cards.** Local completion, independent best score/stars, unlocks and card saving are implemented. Automated checks cover persistence, replay preservation, corrupted data and unavailable storage. Owner refresh/reopen testing remains pending.
 - [ ] **Milestone 4. Levels 2–5.** Levels 2–5 are implemented with distinct settings, actions, safe/unsafe branches, practice reporting and bilingual reflection cards. Automated routes pass; Owner playtesting remains pending.
-- [ ] **Milestone 5. Level 6 — Friend in trouble.** Pending. Add saved-contact verification, new-number impersonation, safe reporting and a fictional unsafe transfer. Test both routes.
+- [ ] **Milestone 5. Level 6 — Friend in trouble.** Implemented with saved-contact verification, new-number impersonation, safe reporting and a fictional unsafe transfer. Automated safe/unsafe/report routes pass; Owner playtesting remains pending.
 - [ ] **Milestone 6. Levels 7–10.** Pending. Add paid tasks, lottery video, digital-arrest call and post-loss recovery flows. Test each safe and unsafe route.
 - [ ] **Milestone 7. Integration and final QA.** Pending. Verify progression, persistence, replay, languages, accessibility and 360px/desktop layouts across all ten levels.
 

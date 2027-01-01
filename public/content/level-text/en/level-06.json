@@ -1,0 +1,113 @@
+{
+  "title": "Friend in trouble",
+  "bankName": "ChatCircle practice",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "chats": {
+      "title": "ChatCircle · messages",
+      "messages": {
+        "saved-friend": {
+          "speaker": "Riya · saved contact",
+          "text": "The picnic photo looks great. See you Sunday!"
+        },
+        "new-friend": {
+          "speaker": "New number · Riya photo",
+          "text": "My phone broke. This is my new number. Please send 4,000 now; I cannot call.",
+          "cluePhrase": "new number"
+        }
+      },
+      "actions": {
+        "call-saved": "Call Riya’s saved number",
+        "send-demo": "Send practice transfer",
+        "block-new": "Do not send · block new number"
+      }
+    },
+    "verified": {
+      "title": "Riya · saved contact",
+      "messages": {
+        "confirm-friend": {
+          "speaker": "Riya · genuine saved contact",
+          "text": "That new number is not mine. I did not ask for money."
+        }
+      },
+      "actions": {
+        "report-new": "Report on Chakshu · practice",
+        "finish-check": "Close chat"
+      }
+    },
+    "safe": {
+      "title": "Chat decision",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You did not send money to the new number."
+        }
+      },
+      "actions": {
+        "verify": "Check saved contact",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Practice transfer",
+      "messages": {
+        "loss-result": {
+          "speaker": "Practice bank",
+          "text": "A simulated transfer was sent. No real money moved."
+        }
+      },
+      "actions": {
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "newNumber": "The urgent request comes from a new number.",
+    "money": "A familiar photo is used to request a transfer."
+  },
+  "scamCard": {
+    "cardTitle": "The friend in trouble",
+    "cardTrick": "Familiar photo, new number",
+    "cardWarning": "A new number can copy a friend's photo and invent an emergency.",
+    "cardDefense": "Call the saved contact using the number you already have before sending money."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You checked the saved contact before sending money.",
+      "risk": "The new number used a familiar photo to create trust.",
+      "habit": "Verify urgent requests on a number you already know.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "Your saved contact confirmed the new number was not theirs.",
+      "risk": "A profile photo can be copied.",
+      "habit": "Check identity in a second channel.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You verified the request and reported the impersonation.",
+      "risk": "A transfer could have gone to a stranger.",
+      "habit": "Be careful with urgency and new numbers.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "You saw the simulated transfer confirmation.",
+      "risk": "The familiar photo did not verify who was messaging.",
+      "habit": "Verify first; transfer later.",
+      "realLife": "If real money was taken, call 1930 and your bank immediately."
+    }
+  }
+}
