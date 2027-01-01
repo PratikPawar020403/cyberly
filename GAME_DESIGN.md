@@ -4,13 +4,13 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** Levels 1–10 gameplay (Owner-requested implementation)
 - **Last completed step:** 1 (approved by Owner)
-- **Current milestone:** Level 9 is implemented; Level 10 is next in the requested sequence.
-- **Next action:** Finish Level 10, run the full automated routes and production build, then leave owner playtesting pending.
+- **Current milestone:** Level 10 is implemented; final integration checks are running.
+- **Next action:** Run the complete bilingual route suite and production build, verify the Git worktree, then leave owner playtesting pending.
 - **Open issues:** Automated engine route and production build checks pass. Hands-on browser/device playtesting, accessibility observation and the unbriefed-player test remain pending. No approval status is changed by this implementation.
 - **Approval note:** Revision 3 design is approved. This does not change the approval state of Step 2 or any existing home/map edits.
 - **Design source note:** Shared Revision 3 rules remain in force unless the Owner's latest brief explicitly changes the scenario or safety flow. Detailed implementation specifications for Levels 2–10 are recorded below from the latest Owner brief; Owner testing and approval remain pending.
-- **Latest level checkpoint:** Level 8 — `7807c25`; Level 9 is the current checkpoint.
-- **Levels 1–10 milestone status:** Levels 1–9 are playable in the shared JSON engine with English/Hindi content. Build and automated safe/unsafe/report route checks pass; all approval markers remain unchanged.
+- **Latest level checkpoint:** Level 9 — `c81e9e3`; Level 10 is the current checkpoint.
+- **Levels 1–10 milestone status:** Levels 1–10 are playable in the shared JSON engine with English/Hindi content. Automated safe/unsafe/report route checks are passing; final production build and Owner hands-on testing remain. All approval markers remain unchanged.
 - **Screen 2 update:** hero selection remains as designed; build-step approval markers are unchanged.
 - **Level map update:** the winding chapter journey remains as designed; build-step approval markers are unchanged.
 
@@ -145,7 +145,7 @@ Shared safety and progression rules:
 - **Ordinary start:** the fictional bank practice app displays a simulated unauthorized transfer and a genuine account-security notice. The practice Money meter falls by 35 to make the loss visible.
 - **Flow:** preserve the transaction alert and reference in the practice evidence locker → use the inert “practice call 1930” action → contact the fictional bank using its number shown in the practice app → complete a report preview for cybercrime.gov.in with prefilled fictional details → submit a practice-only report. A fake “recovery helper” message offers to get the money back for a fee.
 - **Safe route:** save the practice proof, contact 1930 and the bank promptly, file the practice cybercrime.gov.in complaint, and reject/report the recovery-fee message. Each action produces a local simulated receipt; nothing is sent.
-- **Unsafe branch:** pay the simulated recovery fee or discard the evidence. Money −15 or Personal Data −20; show why delaying or paying a recovery agent risks further loss. Rewind returns to the prior practice action.
+- **Unsafe branch:** pay the fictional simulated recovery fee. Money −15; show that a second practice loss followed the unauthorized transfer. Rewind returns to the prior practice action.
 - **Lesson / acceptance:** after financial loss, contact 1930 and the bank immediately, save evidence, and report through cybercrime.gov.in; never pay an unsolicited recovery helper. Chakshu is not the loss-response route. Test each recovery action, saved proof, safe rejection of the helper, unsafe fee/rewind, and that no external call/link or real personal-data field exists.
 
 ### Levels 1–10 implementation acceptance
@@ -270,8 +270,8 @@ This roadmap is separate from the original 30-level build steps above. A milesto
 - [ ] **Milestone 3. Save progress and scam cards.** Local completion, independent best score/stars, unlocks and card saving are implemented. Automated checks cover persistence, replay preservation, corrupted data and unavailable storage. Owner refresh/reopen testing remains pending.
 - [ ] **Milestone 4. Levels 2–5.** Levels 2–5 are implemented with distinct settings, actions, safe/unsafe branches, practice reporting and bilingual reflection cards. Automated routes pass; Owner playtesting remains pending.
 - [ ] **Milestone 5. Level 6 — Friend in trouble.** Implemented with saved-contact verification, new-number impersonation, safe reporting and a fictional unsafe transfer. Automated safe/unsafe/report routes pass; Owner playtesting remains pending.
-- [ ] **Milestone 6. Levels 7–10.** Levels 7–9 are implemented; Level 10 remains. Add paid tasks, lottery video, digital-arrest call and post-loss recovery flows. Automated routes pass for implemented levels; Owner playtesting remains pending.
-- [ ] **Milestone 7. Integration and final QA.** Pending. Verify progression, persistence, replay, languages, accessibility and 360px/desktop layouts across all ten levels.
+- [ ] **Milestone 6. Levels 7–10.** Levels 7–10 are implemented with paid tasks, lottery video, digital-arrest call and post-loss recovery flows. Automated routes pass; Owner playtesting remains pending.
+- [ ] **Milestone 7. Integration and final QA.** Automated bilingual loader, safe/unsafe/report path, timer and progress checks are in place. Final build is running; hands-on 360px/desktop, keyboard/screen-reader and unbriefed-player tests remain for the Owner.
 
 ## 11. Later ideas
 Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional languages, voice narration, new scam packs.

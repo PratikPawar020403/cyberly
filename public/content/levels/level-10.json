@@ -1,0 +1,323 @@
+{
+  "id": 10,
+  "chapter": "B",
+  "titleKey": "title",
+  "trickType": "Recovery and evidence",
+  "startSceneId": "debit",
+  "callDurationSeconds": 45,
+  "clueBonus": 10,
+  "initialMeters": {
+    "money": 100,
+    "data": 100,
+    "peace": 100
+  },
+  "scenes": [
+    {
+      "id": "debit",
+      "view": "debit-sequence",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "alert",
+          "channel": "app",
+          "speakerKey": "alert",
+          "textKey": "alert",
+          "flagKey": "transaction"
+        }
+      ],
+      "actions": [],
+      "sequence": {
+        "durationMs": 1300,
+        "events": [
+          {
+            "id": "unauthorized-transfer",
+            "afterMs": 0,
+            "messageId": "alert",
+            "balance": 65,
+            "effects": {
+              "money": -35
+            }
+          }
+        ]
+      },
+      "completeNextSceneId": "recovery"
+    },
+    {
+      "id": "recovery",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "transaction-alert",
+          "channel": "app",
+          "speakerKey": "transaction-alert",
+          "textKey": "transaction-alert"
+        },
+        {
+          "id": "security-notice",
+          "channel": "app",
+          "speakerKey": "security-notice",
+          "textKey": "security-notice"
+        },
+        {
+          "id": "helper",
+          "channel": "app",
+          "speakerKey": "helper",
+          "textKey": "helper",
+          "flagKey": "fee"
+        }
+      ],
+      "actions": [
+        {
+          "id": "save-proof",
+          "labelKey": "save-proof",
+          "kind": "navigate",
+          "nextSceneId": "proof",
+          "score": 25,
+          "qualifiers": [
+            "proofSaved"
+          ]
+        },
+        {
+          "id": "pay-recovery",
+          "labelKey": "pay-recovery",
+          "kind": "navigate",
+          "nextSceneId": "fee-loss",
+          "score": -20,
+          "effects": {
+            "money": -15
+          },
+          "unsafe": true
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "proof-saved",
+          "channel": "app",
+          "speakerKey": "proof-saved",
+          "textKey": "proof-saved"
+        }
+      ],
+      "actions": [
+        {
+          "id": "reject-helper",
+          "labelKey": "reject-helper",
+          "kind": "navigate",
+          "nextSceneId": "hotline",
+          "score": 25,
+          "qualifiers": [
+            "helperRejected"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hotline",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "hotline-copy",
+          "channel": "app",
+          "speakerKey": "hotline-copy",
+          "textKey": "hotline-copy"
+        }
+      ],
+      "actions": [
+        {
+          "id": "call-1930",
+          "labelKey": "call-1930",
+          "kind": "navigate",
+          "nextSceneId": "bank",
+          "score": 20,
+          "qualifiers": [
+            "called1930"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "bank-copy",
+          "channel": "app",
+          "speakerKey": "bank-copy",
+          "textKey": "bank-copy"
+        }
+      ],
+      "actions": [
+        {
+          "id": "contact-bank",
+          "labelKey": "contact-bank",
+          "kind": "navigate",
+          "nextSceneId": "portal",
+          "score": 20,
+          "qualifiers": [
+            "bankContacted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "portal-copy",
+          "channel": "app",
+          "speakerKey": "portal-copy",
+          "textKey": "portal-copy"
+        }
+      ],
+      "actions": [
+        {
+          "id": "file-report",
+          "labelKey": "file-report",
+          "kind": "report",
+          "nextSceneId": "complete",
+          "score": 25,
+          "qualifiers": [
+            "reported"
+          ]
+        },
+        {
+          "id": "stop-here",
+          "labelKey": "stop-here",
+          "kind": "navigate",
+          "nextSceneId": "partial",
+          "qualifiers": [
+            "survived"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "complete-result",
+          "channel": "app",
+          "speakerKey": "complete-result",
+          "textKey": "complete-result"
+        }
+      ],
+      "actions": [],
+      "reflectionKey": "complete",
+      "ending": {
+        "kind": "reported",
+        "qualifiers": [
+          "survived",
+          "reported"
+        ],
+        "rewindAvailable": false
+      }
+    },
+    {
+      "id": "partial",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "partial-result",
+          "channel": "app",
+          "speakerKey": "partial-result",
+          "textKey": "partial-result"
+        }
+      ],
+      "actions": [
+        {
+          "id": "replay",
+          "labelKey": "replay",
+          "kind": "navigate",
+          "nextSceneId": "debit"
+        }
+      ],
+      "reflectionKey": "partial",
+      "ending": {
+        "kind": "safe",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": false
+      }
+    },
+    {
+      "id": "fee-loss",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "fee-result",
+          "channel": "app",
+          "speakerKey": "fee-result",
+          "textKey": "fee-result"
+        }
+      ],
+      "actions": [
+        {
+          "id": "rewind",
+          "labelKey": "rewind",
+          "kind": "rewind",
+          "nextSceneId": "recovery"
+        }
+      ],
+      "reflectionKey": "fee",
+      "ending": {
+        "kind": "loss",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": true
+      }
+    }
+  ],
+  "redFlagKeys": [
+    "transaction",
+    "fee"
+  ],
+  "starRules": [
+    {
+      "stars": 1,
+      "requires": [
+        "survived"
+      ]
+    },
+    {
+      "stars": 2,
+      "requires": [
+        "survived",
+        "proofSaved",
+        "called1930",
+        "bankContacted"
+      ]
+    },
+    {
+      "stars": 3,
+      "requires": [
+        "survived",
+        "proofSaved",
+        "called1930",
+        "bankContacted",
+        "reported",
+        "helperRejected"
+      ]
+    }
+  ],
+  "scamCard": {
+    "titleKey": "cardTitle",
+    "trickKey": "cardTrick",
+    "warningKey": "cardWarning",
+    "defenseKey": "cardDefense"
+  }
+}

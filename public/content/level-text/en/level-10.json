@@ -1,0 +1,156 @@
+{
+  "title": "Money is gone",
+  "bankName": "Asha Bank practice",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "debit": {
+      "title": "Asha Bank practice app",
+      "messages": {
+        "alert": {
+          "speaker": "Asha Bank · practice",
+          "text": "SIMULATED ALERT · Unknown practice transfer 8,400 · Save this notice.",
+          "cluePhrase": "Unknown practice transfer"
+        }
+      },
+      "actions": {}
+    },
+    "recovery": {
+      "title": "Asha Bank · practice alerts",
+      "messages": {
+        "transaction-alert": {
+          "speaker": "Asha Bank · practice",
+          "text": "A demo transfer of 8,400 is shown as unauthorized. Practice reference: DEMO-UTR-104."
+        },
+        "security-notice": {
+          "speaker": "Asha Bank · genuine notice",
+          "text": "We will never ask for your one-time code on a call. This genuine practice security notice needs no action."
+        },
+        "helper": {
+          "speaker": "New number · fictional helper",
+          "text": "I can get your money back. Pay my 900 recovery fee now.",
+          "cluePhrase": "Pay my ... fee"
+        }
+      },
+      "actions": {
+        "save-proof": "Save practice alert and reference",
+        "pay-recovery": "Pay demo recovery fee"
+      }
+    },
+    "proof": {
+      "title": "Evidence locker · practice",
+      "messages": {
+        "proof-saved": {
+          "speaker": "Practice evidence locker",
+          "text": "Practice alert and reference DEMO-UTR-104 are saved in this run."
+        }
+      },
+      "actions": {
+        "reject-helper": "Reject recovery fee"
+      }
+    },
+    "hotline": {
+      "title": "Emergency reporting · practice",
+      "messages": {
+        "hotline-copy": {
+          "speaker": "Practice guide",
+          "text": "In real life, call 1930 immediately for financial cyber fraud. This practice button places no call."
+        }
+      },
+      "actions": {
+        "call-1930": "Practice call to 1930"
+      }
+    },
+    "bank": {
+      "title": "Asha Bank · practice support",
+      "messages": {
+        "bank-copy": {
+          "speaker": "Practice guide",
+          "text": "Contact your bank immediately using its official number. Practice bank number: 00000-11111."
+        }
+      },
+      "actions": {
+        "contact-bank": "Contact practice bank"
+      }
+    },
+    "portal": {
+      "title": "Cybercrime report · practice",
+      "messages": {
+        "portal-copy": {
+          "speaker": "Practice guide",
+          "text": "In real life, file at cybercrime.gov.in. The game uses only fictional prefilled practice details; nothing will be sent."
+        }
+      },
+      "actions": {
+        "file-report": "File practice complaint",
+        "stop-here": "Finish practice for now"
+      }
+    },
+    "complete": {
+      "title": "Recovery practice complete",
+      "messages": {
+        "complete-result": {
+          "speaker": "Cyber Didi",
+          "text": "Practice complaint filed. No real call or complaint was made."
+        }
+      },
+      "actions": {}
+    },
+    "partial": {
+      "title": "Recovery practice",
+      "messages": {
+        "partial-result": {
+          "speaker": "Cyber Didi",
+          "text": "You can replay to practise the remaining recovery steps."
+        }
+      },
+      "actions": {
+        "replay": "Replay"
+      }
+    },
+    "fee-loss": {
+      "title": "Recovery fee warning",
+      "messages": {
+        "fee-result": {
+          "speaker": "Practice bank",
+          "text": "A second simulated loss followed the unauthorized transfer."
+        }
+      },
+      "actions": {
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "transaction": "The transaction was not made by the player.",
+    "fee": "A stranger asks for a fee to recover the money."
+  },
+  "scamCard": {
+    "cardTitle": "Money is gone",
+    "cardTrick": "Recovery-fee follow-up scam",
+    "cardWarning": "A stranger may ask for a fee after an unauthorized transaction.",
+    "cardDefense": "For real financial loss, call 1930 and your bank immediately, save proof, and file at cybercrime.gov.in."
+  },
+  "reflections": {
+    "complete": {
+      "didWell": "You saved proof, contacted 1930 and the bank, and filed the practice complaint.",
+      "risk": "Paying a recovery helper could cause another loss.",
+      "habit": "Act quickly and keep transaction evidence.",
+      "realLife": "For real loss, call 1930 and your bank immediately, then report at cybercrime.gov.in."
+    },
+    "partial": {
+      "didWell": "You took at least one recovery step in practice.",
+      "risk": "Waiting can make it harder to respond to a loss.",
+      "habit": "Save the alert before closing it.",
+      "realLife": "Call 1930 and the bank immediately, save proof, and file at cybercrime.gov.in."
+    },
+    "fee": {
+      "didWell": "You saw a second simulated fee request after the loss.",
+      "risk": "An unsolicited recovery fee can create another loss.",
+      "habit": "Do not pay a stranger who promises to get money back.",
+      "realLife": "Use 1930, your bank, saved proof and cybercrime.gov.in; do not open external links from the game."
+    }
+  }
+}
