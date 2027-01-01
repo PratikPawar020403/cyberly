@@ -29,7 +29,7 @@
         "kyc": {
           "speaker": "Asha Bank · lookalike sender",
           "text": "Your account will close today. Open asha-verify.example now.",
-          "cluePhrase": "Open ... now"
+          "cluePhrase": "Open asha-verify.example now"
         }
       },
       "actions": {
@@ -69,7 +69,7 @@
       "messages": {
         "safe-result": {
           "speaker": "Cyber Didi",
-          "text": "You did not follow the urgent link. The practice account is safe."
+          "text": "You opened the preview, spotted the warning signs, and closed it before continuing. The practice account is safe."
         }
       },
       "actions": {
@@ -92,7 +92,7 @@
       "messages": {
         "loss-result": {
           "speaker": "Cyber Didi",
-          "text": "The copied demo page was continued. Practice Data fell by 30."
+          "text": "You continued on the lookalike page. Practice Data fell by 30."
         }
       },
       "actions": {
@@ -113,7 +113,7 @@
   },
   "reflections": {
     "safe": {
-      "didWell": "You stopped before opening the urgent link.",
+      "didWell": "You closed the copied page before continuing or entering details.",
       "risk": "A fake page could capture account details.",
       "habit": "Open the bank app from your phone yourself.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
@@ -131,7 +131,7 @@
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
     },
     "loss": {
-      "didWell": "You stopped after the demo page asked you to continue.",
+      "didWell": "You saw how a lookalike page can ask for private details in one tap.",
       "risk": "A copied sign-in screen could expose private details.",
       "habit": "Close unexpected sign-in pages.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."

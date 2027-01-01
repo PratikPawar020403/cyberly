@@ -522,6 +522,8 @@ function snapshotDecision(session: LevelSession, now: number): DecisionSnapshot 
 export function rewindSession(session: LevelSession, now = Date.now()): LevelSession {
   const snapshot = session.rewindSnapshot;
   if (!snapshot || session.rewindUsed) return session;
+  const maxElapsedForRewind = Math.max(0, (session.pack.definition.callDurationSeconds - 30) * 1000);
+  const restoredElapsedMs = Math.min(snapshot.callElapsedMs, maxElapsedForRewind);
   return {
     ...session,
     sceneId: snapshot.sceneId,
@@ -530,10 +532,10 @@ export function rewindSession(session: LevelSession, now = Date.now()): LevelSes
     score: snapshot.score,
     actions: [...snapshot.actions],
     qualifiers: [...snapshot.qualifiers],
-    enteredOtp: snapshot.enteredOtp,
+    enteredOtp: "",
     otpError: false,
     callAccepted: snapshot.callAccepted,
-    callElapsedMs: snapshot.callElapsedMs,
+    callElapsedMs: restoredElapsedMs,
     callStartedAt: snapshot.callAccepted ? now : null,
     callStoppedAt: null,
     callPausedAt: null,
@@ -567,7 +569,7 @@ export function sceneMessages(session: LevelSession, now = Date.now()): MessageR
 
 export function starsFor(session: LevelSession): number {
   const ending = currentScene(session).ending;
-  if (!ending) return 0;
+  if (!ending || ending.kind === "loss") return 0;
   const initial = session.pack.definition.initialMeters;
   const satisfied = new Set<string>([
     ...ending.qualifiers, ...session.qualifiers,

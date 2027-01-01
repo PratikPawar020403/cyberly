@@ -318,6 +318,16 @@
           "labelKey": "keypad-back",
           "kind": "navigate",
           "nextSceneId": "sms"
+        },
+        {
+          "id": "keypad-hang-up",
+          "labelKey": "keypad-hang-up",
+          "kind": "hang-up",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
         }
       ]
     },

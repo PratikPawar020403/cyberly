@@ -258,7 +258,14 @@
           "textKey": "report-result"
         }
       ],
-      "actions": [],
+      "actions": [
+        {
+          "id": "replay",
+          "labelKey": "replay",
+          "kind": "navigate",
+          "nextSceneId": "parcel"
+        }
+      ],
       "reflectionKey": "reported",
       "ending": {
         "kind": "reported",

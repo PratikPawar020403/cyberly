@@ -31,7 +31,7 @@
         "helper": {
           "speaker": "New number · fictional helper",
           "text": "I can get your money back. Pay my 900 recovery fee now.",
-          "cluePhrase": "Pay my ... fee"
+          "cluePhrase": "Pay my 900 recovery fee now"
         }
       },
       "actions": {
@@ -96,7 +96,9 @@
           "text": "Practice complaint filed. No real call or complaint was made."
         }
       },
-      "actions": {}
+      "actions": {
+        "replay": "Replay"
+      }
     },
     "partial": {
       "title": "Recovery practice",

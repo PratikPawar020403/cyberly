@@ -212,7 +212,14 @@
           "textKey": "complete-result"
         }
       ],
-      "actions": [],
+      "actions": [
+        {
+          "id": "replay",
+          "labelKey": "replay",
+          "kind": "navigate",
+          "nextSceneId": "debit"
+        }
+      ],
       "reflectionKey": "complete",
       "ending": {
         "kind": "reported",

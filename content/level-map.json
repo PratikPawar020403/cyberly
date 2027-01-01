@@ -20,45 +20,7 @@
         { "id": 7, "title": "Paid tasks" },
         { "id": 8, "title": "Lottery video" },
         { "id": 9, "title": "Digital arrest" },
-        { "id": 10, "title": "Money is gone" },
-        { "id": 11, "title": "Courier and customs fee" },
-        { "id": 12, "title": "Wedding invite APK" }
-      ]
-    },
-    {
-      "id": "C",
-      "titleKey": "emotionalTraps",
-      "levels": [
-        { "id": 13, "title": "Friend needs money" },
-        { "id": 14, "title": "Cloned voice of a child" },
-        { "id": 15, "title": "Work from home tasks" },
-        { "id": 16, "title": "Instant loan app" },
-        { "id": 17, "title": "Online romance" },
-        { "id": 18, "title": "Video call blackmail" }
-      ]
-    },
-    {
-      "id": "D",
-      "titleKey": "advancedTraps",
-      "levels": [
-        { "id": 19, "title": "Digital arrest" },
-        { "id": 20, "title": "Stock tip group" },
-        { "id": 21, "title": "Deepfake scheme ad" },
-        { "id": 22, "title": "SIM swap" },
-        { "id": 23, "title": "Money mule offer" },
-        { "id": 24, "title": "Boss or CEO message" }
-      ]
-    },
-    {
-      "id": "E",
-      "titleKey": "fightBack",
-      "levels": [
-        { "id": 25, "title": "Money is gone: Golden Hour" },
-        { "id": 26, "title": "Build the evidence" },
-        { "id": 27, "title": "File and track" },
-        { "id": 28, "title": "The bank says no" },
-        { "id": 29, "title": "The recovery scam" },
-        { "id": 30, "title": "Protect the mohalla" }
+        { "id": 10, "title": "Money is gone" }
       ]
     }
   ]

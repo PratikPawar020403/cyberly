@@ -21,6 +21,8 @@ const progressStore = await loadTsModule("src/progress-store.ts");
 const map = JSON.parse(await file("content/level-map.json"));
 const expectedLevelIds = Array.from({ length: map.implementedLevelIds.length }, (_, index) => index + 1);
 assert.deepEqual(map.implementedLevelIds, expectedLevelIds, "Playable levels must unlock/build in order");
+const mapChapterLevels = map.chapters.flatMap((chapter) => chapter.levels.map((level) => level.id));
+assert.deepEqual(mapChapterLevels, expectedLevelIds, "Map chapters must show only the 10 implemented levels");
 
 function endingMatches(scene, kind) { return scene.ending?.kind === kind; }
 
@@ -86,6 +88,18 @@ for (const id of expectedLevelIds) {
   assert.match(allEnglish, /genuine|official|saved contact|public-safety|no payment/i, `Level ${id} needs a usable genuine message or contact`);
   for (const scene of definition.scenes) {
     assert.ok(en.text.scenes[scene.id] && hi.text.scenes[scene.id], `Level ${id} scene ${scene.id} needs English and Hindi text`);
+    for (const msg of scene.messages) {
+      if (msg.flagKey) {
+        for (const [lang, pack] of [["en", en], ["hi", hi]]) {
+          const localizedMsg = pack.text.scenes[scene.id].messages[msg.id];
+          if (localizedMsg?.cluePhrase) {
+            assert.ok(localizedMsg.text.includes(localizedMsg.cluePhrase), `Level ${id} (${lang}) ${scene.id}.${msg.id} cluePhrase "${localizedMsg.cluePhrase}" must be an exact substring of text`);
+          }
+        }
+        const spotted = engine.spotClue(engine.startSession(en, 1, 1_000), msg.flagKey);
+        assert.ok(spotted.foundClues.includes(msg.flagKey), `Level ${id} flagKey ${msg.flagKey} must be spottable`);
+      }
+    }
     for (const action of scene.actions) {
       assert.ok(en.text.scenes[scene.id].actions[action.id], `Level ${id} action ${action.id} needs English text`);
       assert.ok(hi.text.scenes[scene.id].actions[action.id], `Level ${id} action ${action.id} needs Hindi text`);
@@ -112,7 +126,11 @@ for (const id of expectedLevelIds) {
   assert.ok(["loss", "data", "fee"].includes(engine.currentScene(unsafeRun).ending.kind));
   assert.equal(engine.currentScene(reportRun).ending.kind, "reported");
   assert.equal(engine.starsFor(safeRun), 2, `Level ${id} clean safe route must earn two stars`);
-  assert.ok(engine.starsFor(unsafeRun) <= 1, `Level ${id} unsafe consequence route must not earn a clean-route score`);
+  if (engine.currentScene(unsafeRun).ending.kind === "loss" || unsafeRun.score <= 0) {
+    assert.equal(engine.starsFor(unsafeRun), 0, `Level ${id} loss or zero-score unsafe route must earn zero stars`);
+  } else {
+    assert.ok(engine.starsFor(unsafeRun) <= 1, `Level ${id} unsafe consequence route must not earn a clean-route score`);
+  }
   assert.equal(engine.starsFor(reportRun), 3, `Level ${id} safe report route must earn three stars`);
   assert.ok(unsafeRun.meters.money < 100 || unsafeRun.meters.data < 100 || unsafeRun.meters.peace < 100, `Level ${id} unsafe route must show a meter consequence`);
   packs.push(en);
@@ -128,7 +146,15 @@ const otpPath = findRoute(packs[0].definition, (scene, state) => state.unsafe &&
 const otpRun = await runRoute(packs[0], otpPath);
 assert.equal(otpRun.meters.money, 0, "Level 1 OTP route must show both simulated debits");
 assert.equal(engine.currentScene(otpRun).ending.kind, "loss");
-assert.ok(engine.rewindSession(otpRun, 50_000).rewindUsed, "Level 1 debit ending must permit rewind");
+assert.equal(engine.starsFor(otpRun), 0, "Level 1 loss ending must earn zero stars");
+const rewound = engine.rewindSession(otpRun, 50_000);
+assert.ok(rewound.rewindUsed, "Level 1 debit ending must permit rewind");
+assert.equal(rewound.enteredOtp, "", "Rewind must clear entered OTP");
+assert.ok(packs[0].definition.callDurationSeconds - engine.callElapsedSeconds(rewound, 50_000) >= 30, "Rewind must restore enough call time");
+const keypadScene = packs[0].definition.scenes.find((s) => s.id === "keypad");
+assert.ok(keypadScene.actions.some((a) => a.kind === "hang-up"), "Level 1 keypad must allow hanging up");
+assert.ok(packs[8].definition.scenes.find((s) => s.id === "reported").actions.some((a) => a.id === "replay"), "Level 9 reported ending must have Replay");
+assert.ok(packs[9].definition.scenes.find((s) => s.id === "complete").actions.some((a) => a.id === "replay"), "Level 10 complete ending must have Replay");
 console.log("Level 1: one-star demo disclosure and OTP debit/rewind passed.");
 
 let session = engine.startSession(packs[0], 1, 1_000);

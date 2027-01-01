@@ -98,7 +98,9 @@
           "text": "Practice report complete. Nothing was sent outside the game."
         }
       },
-      "actions": {}
+      "actions": {
+        "replay": "Replay"
+      }
     },
     "loss": {
       "title": "Practice transfer",

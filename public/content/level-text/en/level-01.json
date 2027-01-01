@@ -122,7 +122,8 @@
       "messages": {},
       "actions": {
         "submit-otp": "Send practice code",
-        "keypad-back": "Back to SMS"
+        "keypad-back": "Back to SMS",
+        "keypad-hang-up": "Hang up"
       }
     },
     "bank": {
@@ -289,7 +290,7 @@
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
     },
     "loss": {
-      "didWell": "You used rewind to return to the moment before the code was sent.",
+      "didWell": "You saw how quickly sharing a code can drain a practice account.",
       "risk": "The practice debit showed how an OTP can authorize transactions.",
       "habit": "Never read out or enter a code for an unsolicited caller.",
       "realLife": "If real money was taken, call 1930 and your bank immediately."
