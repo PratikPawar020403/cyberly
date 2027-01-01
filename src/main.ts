@@ -341,6 +341,7 @@ function renderLevel(session: LevelSession, copy: Copy): string {
           ${renderMeter(copy.personalData, "data", session.meters.data)}
           ${renderMeter(copy.peaceOfMind, "peace", session.meters.peace)}
         </div>
+        ${session.pack.definition.id === 1 && session.actions.length === 0 ? `<p class="first-time-tip">${language === "hi" ? "साइबर दीदी: पैसे, जानकारी और मन की शांति पर नज़र रखें। सुराग पहचानने के लिए पीले शब्दों पर टैप करें।" : "Cyber Didi: Watch your Money, Data & Peace meters. Tap highlighted clues to spot red flags."}</p>` : ""}
       </section>
       <section class="phone-experience" id="phone-view">${renderSceneBody(session, copy, channels, now)}</section>
     </main>`;
@@ -421,7 +422,7 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
   }
   if (scene.view === "debit-sequence") {
     return `<section class="phone-detail-screen debit-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.bankName)}</h1></div></div>
-      <article class="balance-drop" data-terminal="${session.meters.money === 0 ? "true" : "false"}"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.sequenceBalance}</strong><div class="balance-track"><span style="width:${session.sequenceBalance}%"></span></div></article>
+      <article class="balance-drop" data-terminal="${session.meters.money === 0 ? "true" : "false"}"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.sequenceBalance}</strong><div class="balance-track"><span style="width:${session.sequenceBalance}%"></span></div><small class="debit-status-note">${language === "hi" ? "अगला कदम खुल रहा है…" : "Updating next step…"}</small></article>
       <div class="message-list sequence-feed" id="sequence-feed" aria-live="polite">${messageFeed}</div>
     </section>`;
   }
@@ -492,7 +493,7 @@ function renderSceneActions(actions: SceneAction[], labels: Record<string, strin
     if (action.once && session.actions.includes(action.id)) return "";
     if (action.kind === "rewind" && (!session.rewindSnapshot || session.rewindUsed)) return "";
     const kindClass = action.kind === "hang-up" || action.kind === "decline-call" ? " action-danger" : action.kind === "accept-call" ? " action-accept" : action.kind === "rewind" ? " action-rewind" : "";
-    const icon = action.kind === "accept-call" || action.kind === "call-card" || action.kind === "decline-call" || action.kind === "hang-up" ? "☎" : action.kind === "navigate" && action.id.includes("sms") ? "✉" : action.kind === "report" ? "⚑" : action.kind === "rewind" ? "↶" : action.kind === "argue" ? "…" : "▣";
+    const icon = action.kind === "accept-call" || action.kind === "call-card" || action.kind === "decline-call" || action.kind === "hang-up" ? "☎" : action.kind === "navigate" && action.id.includes("sms") ? "✉" : action.kind === "report" ? "⚑" : action.kind === "rewind" ? "↶" : action.kind === "argue" ? "…" : "→";
     const circle = action.kind === "accept-call" || action.kind === "decline-call" || action.kind === "hang-up";
     return `<button class="device-action action-${escapeHtml(action.kind)}${kindClass}${circle ? " is-round-action" : ""}" data-action="game-action" data-action-id="${escapeHtml(action.id)}" aria-label="${escapeHtml(labels[action.id])}"><span class="action-icon" aria-hidden="true">${icon}</span><span class="action-label">${escapeHtml(labels[action.id])}</span></button>`;
   }).join("");
@@ -536,7 +537,7 @@ function renderOutcomeBody(session: LevelSession, copy: Copy, messageFeed: strin
     <div class="outcome-lines">${messageFeed}</div>
     ${reflection ? `<section class="reflection-cards" aria-label="${copy.lessonHeading}"><h2>${copy.lessonHeading}</h2><article><strong>${copy.didWell}</strong><p>${escapeHtml(reflection.didWell)}</p></article><article><strong>${copy.whatCouldGoWrong}</strong><p>${escapeHtml(reflection.risk)}</p></article><article><strong>${copy.oneHabit}</strong><p>${escapeHtml(reflection.habit)}</p></article><article><strong>${copy.realLifeAction}</strong><p>${escapeHtml(reflection.realLife)}</p></article></section>` : ""}
     <button class="scam-flip${scamCardOpen ? " is-open" : ""}" data-action="flip-card" aria-label="${copy.flipCard}" aria-pressed="${scamCardOpen}">
-      <span class="scam-card-inner"><span class="scam-card-front"><small>${copy.scamCard}</small><strong>${escapeHtml(text.scamCard.title)}</strong><span class="card-front-mark">✦</span></span>
+      <span class="scam-card-inner"><span class="scam-card-front"><small>${copy.scamCard}</small><strong>${escapeHtml(text.scamCard.title)}</strong><span class="tap-to-flip">${language === "hi" ? "पलटने के लिए टैप करें" : "Tap to flip"}</span><span class="card-front-mark">✦</span></span>
       <span class="scam-card-back"><strong>${escapeHtml(text.scamCard.title)}</strong><span><b>${copy.trick}:</b> ${escapeHtml(text.scamCard.trick)}</span><span><b>${copy.warning}:</b> ${escapeHtml(text.scamCard.warning)}</span><span><b>${copy.defense}:</b> ${escapeHtml(text.scamCard.defense)}</span></span>
     </span>
     </button>

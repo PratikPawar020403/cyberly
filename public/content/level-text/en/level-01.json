@@ -176,7 +176,7 @@
           "text": "SIMULATED DEBIT · 70 · Practice balance 0"
         },
         "villain-win": {
-          "speaker": "Jaal Gang",
+          "speaker": "Unknown caller",
           "text": "We got the key!"
         }
       },
@@ -190,7 +190,7 @@
           "text": "You ended the unknown call. Practice money stayed safe."
         },
         "villain-blocked": {
-          "speaker": "Jaal Gang",
+          "speaker": "Unknown caller",
           "text": "The call is gone!"
         }
       },
@@ -243,7 +243,7 @@
           "text": "The fake code was entered. Practice balance fell to zero."
         },
         "loss-villain": {
-          "speaker": "Jaal Gang",
+          "speaker": "Unknown caller",
           "text": "We got the key!"
         }
       },

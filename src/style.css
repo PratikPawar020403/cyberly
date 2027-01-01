@@ -116,7 +116,7 @@ h1, h2 { font-family: "Manrope", "Noto Sans Devanagari", sans-serif; }
 /* Hero selection: figures are replaceable transparent image files. */
 .hero-select-screen { width: 100%; height: 100vh; height: 100svh; min-height: 0; padding: max(8px, env(safe-area-inset-top)) clamp(14px, 4vw, 34px) max(10px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow: hidden; color: #f8e9c4; background: linear-gradient(180deg, #f4e6cd 0%, #d9dce0 38%, #71869b 67%, #263f5c 100%); }
 .hero-toolbar { width: min(100%, 960px); min-height: 48px; flex: 0 0 48px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
-.hero-back-button { width: 49px; height: 49px; display: grid; place-items: center; border: 1px solid #ffffff69; border-radius: 50%; color: #f3e8d0; background: #1d38542e; cursor: pointer; transition: background .18s, transform .18s; }
+.hero-back-button { width: 49px; height: 49px; display: grid; place-items: center; border: 1px solid #20344940; border-radius: 50%; color: #203449; background: #fff8ea99; cursor: pointer; transition: background .18s, transform .18s; }
 .hero-back-button svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hero-back-button:hover { transform: translateX(-2px); background: #1d38545a; }
 .hero-select-content { width: min(100%, 900px); flex: 1; min-height: 0; margin: 0 auto; padding: clamp(12px, 3vh, 28px) 0 0; display: flex; flex-direction: column; align-items: stretch; justify-content: space-evenly; gap: clamp(12px, 2.2vh, 20px); }
@@ -1177,7 +1177,7 @@ body:has(.home-screen) {
 .phone-detail-screen .sim-message p { color: #1e344c; font-size: 12px; }
 .phone-detail-screen .clue-token { color: #63330f; background: #fff2c8; border-bottom: 2px dashed #9b5b25; }
 .phone-detail-screen .clue-found { color: #0c5146; border-bottom: 2px solid #116c5b; }
-.phone-action-list { margin-top: auto; padding-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.phone-action-list { margin-top: 14px; padding-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .phone-detail-screen .device-action { min-height: 48px; border-color: #c0cedc; color: #173956; background: #e7edf5; }
 .phone-detail-screen .device-action.action-danger { border-color: #da8480; color: #762e35; background: #fae6e3; }
 .phone-action-list .device-action:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -1225,6 +1225,7 @@ body:has(.home-screen) {
 .scam-card-back > strong { margin-bottom: 1px; font-size: 12px; }
 .scam-card-back > span { font-size: 9px; line-height: 1.35; }
 .outcome-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.outcome-actions .device-action:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .outcome-actions .device-action:first-child { color: #fff; border-color: #c79a3c; background: #84631e; }
 .clue-token { min-height: 27px; margin: -2px; padding: 1px 3px; border: 0; border-bottom: 2px dashed #f6d770; border-radius: 3px; color: #fff1b7; background: #f2d05c17; font: inherit; font-weight: 800; cursor: pointer; }
 .clue-found { color: #9ce8ba; border-bottom: 2px solid #9ce8ba; font-weight: 800; }
@@ -1286,3 +1287,8 @@ body:has(.home-screen) {
 .recovery-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #eef4fa; }
 .recovery-step { padding: 5px 8px; border-radius: 8px; color: #3a546d; background: #fff; font-size: 11px; font-weight: 700; }
 .recovery-step.is-done { color: #0e5942; background: #dff4ea; }
+
+/* Batch 4: Polish */
+.first-time-tip { margin: 6px 0 0; padding: 6px 10px; border: 1px solid #f2cf7844; border-radius: 9px; color: #ffeeb8; background: #f2cf7817; font-size: 11px; line-height: 1.35; text-align: center; }
+.tap-to-flip { margin-top: 2px; color: #65501f; font-size: 10px; font-weight: 700; text-decoration: underline; }
+.debit-status-note { color: #65501f; font-size: 10px; font-weight: 700; }
