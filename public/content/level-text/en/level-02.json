@@ -1,0 +1,140 @@
+{
+  "title": "KYC message",
+  "bankName": "Asha Bank practice",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "daily": {
+      "title": "Asha Bank · home",
+      "messages": {
+        "statement": {
+          "speaker": "Asha Bank · genuine notice",
+          "text": "Your monthly statement is ready in the app."
+        },
+        "sms-alert": {
+          "speaker": "Unknown SMS · fictional",
+          "text": "FINAL TODAY: your account closes unless KYC is updated. Tap asha-verify.example",
+          "cluePhrase": "FINAL TODAY"
+        }
+      },
+      "actions": {
+        "open-inbox": "Open messages"
+      }
+    },
+    "sms": {
+      "title": "Message inbox",
+      "messages": {
+        "kyc": {
+          "speaker": "Asha Bank · lookalike sender",
+          "text": "Your account will close today. Open asha-verify.example now.",
+          "cluePhrase": "Open ... now"
+        }
+      },
+      "actions": {
+        "direct-app": "Open bank app directly",
+        "tap-link": "Open practice link",
+        "report-sms": "Report on Chakshu · practice"
+      }
+    },
+    "fake-page": {
+      "title": "Practice link preview",
+      "messages": {
+        "fake-signin": {
+          "speaker": "Practice browser · fictional",
+          "text": "This copied page asks you to continue. A demo account is already filled in; no typing is needed."
+        }
+      },
+      "actions": {
+        "continue-demo": "Continue with demo account",
+        "close-link": "Close page"
+      }
+    },
+    "verified": {
+      "title": "Asha Bank · practice app",
+      "messages": {
+        "real-kyc": {
+          "speaker": "Asha Bank · genuine notice",
+          "text": "Your KYC is current. No update is due."
+        }
+      },
+      "actions": {
+        "report-after-check": "Report on Chakshu · practice",
+        "finish-check": "Close messages"
+      }
+    },
+    "safe": {
+      "title": "KYC check",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You did not follow the urgent link. The practice account is safe."
+        }
+      },
+      "actions": {
+        "report": "Report on Chakshu · practice",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Practice data warning",
+      "messages": {
+        "loss-result": {
+          "speaker": "Cyber Didi",
+          "text": "The copied demo page was continued. Practice Data fell by 30."
+        }
+      },
+      "actions": {
+        "report-link": "Report on Chakshu · practice",
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "deadline": "A same-day account closure threat adds pressure.",
+    "link": "The message pushes an unverified practice link."
+  },
+  "scamCard": {
+    "cardTitle": "The KYC link",
+    "cardTrick": "Urgent account-closure link",
+    "cardWarning": "A fake KYC page can copy a bank sign-in screen.",
+    "cardDefense": "Open the bank app yourself and report suspicious messages on Chakshu when no money is lost."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You stopped before opening the urgent link.",
+      "risk": "A fake page could capture account details.",
+      "habit": "Open the bank app from your phone yourself.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "You checked the genuine statement inside the practice app.",
+      "risk": "Following the SMS link could expose data.",
+      "habit": "Treat urgent links as unverified.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You verified the notice and filed a practice report.",
+      "risk": "The closure threat was designed to rush you into a fake page.",
+      "habit": "Pause and check the sender and address.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "You stopped after the demo page asked you to continue.",
+      "risk": "A copied sign-in screen could expose private details.",
+      "habit": "Close unexpected sign-in pages.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    }
+  }
+}
