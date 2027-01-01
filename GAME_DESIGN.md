@@ -4,13 +4,13 @@
 ## 0. HANDOFF STATUS (read first, update after every step)
 - **Current step:** Levels 1–10 gameplay (Owner-requested implementation)
 - **Last completed step:** 1 (approved by Owner)
-- **Current milestone:** Level 10 is implemented; final integration checks are running.
-- **Next action:** Run the complete bilingual route suite and production build, verify the Git worktree, then leave owner playtesting pending.
+- **Current milestone:** Levels 1–10 are implemented; Owner playtesting is pending.
+- **Next action:** Owner tests the game at 360px and desktop, follows safe and unsafe routes, and records the unbriefed-player observations.
 - **Open issues:** Automated engine route and production build checks pass. Hands-on browser/device playtesting, accessibility observation and the unbriefed-player test remain pending. No approval status is changed by this implementation.
 - **Approval note:** Revision 3 design is approved. This does not change the approval state of Step 2 or any existing home/map edits.
 - **Design source note:** Shared Revision 3 rules remain in force unless the Owner's latest brief explicitly changes the scenario or safety flow. Detailed implementation specifications for Levels 2–10 are recorded below from the latest Owner brief; Owner testing and approval remain pending.
-- **Latest level checkpoint:** Level 9 — `c81e9e3`; Level 10 is the current checkpoint.
-- **Levels 1–10 milestone status:** Levels 1–10 are playable in the shared JSON engine with English/Hindi content. Automated safe/unsafe/report route checks are passing; final production build and Owner hands-on testing remain. All approval markers remain unchanged.
+- **Latest level checkpoint:** Level 10 — `fbff722`.
+- **Levels 1–10 milestone status:** All ten levels are playable in the shared JSON engine with English/Hindi content. The automated route suite and production build pass. Browser/device visual checks and Owner testing remain. All approval markers remain unchanged.
 - **Screen 2 update:** hero selection remains as designed; build-step approval markers are unchanged.
 - **Level map update:** the winding chapter journey remains as designed; build-step approval markers are unchanged.
 
@@ -271,7 +271,7 @@ This roadmap is separate from the original 30-level build steps above. A milesto
 - [ ] **Milestone 4. Levels 2–5.** Levels 2–5 are implemented with distinct settings, actions, safe/unsafe branches, practice reporting and bilingual reflection cards. Automated routes pass; Owner playtesting remains pending.
 - [ ] **Milestone 5. Level 6 — Friend in trouble.** Implemented with saved-contact verification, new-number impersonation, safe reporting and a fictional unsafe transfer. Automated safe/unsafe/report routes pass; Owner playtesting remains pending.
 - [ ] **Milestone 6. Levels 7–10.** Levels 7–10 are implemented with paid tasks, lottery video, digital-arrest call and post-loss recovery flows. Automated routes pass; Owner playtesting remains pending.
-- [ ] **Milestone 7. Integration and final QA.** Automated bilingual loader, safe/unsafe/report path, timer and progress checks are in place. Final build is running; hands-on 360px/desktop, keyboard/screen-reader and unbriefed-player tests remain for the Owner.
+- [ ] **Milestone 7. Integration and final QA.** Automated bilingual loader, safe/unsafe/report path, timer and progress checks pass; production build passes. Hands-on 360px/desktop, keyboard/screen-reader and unbriefed-player tests remain for the Owner.
 
 ## 11. Later ideas
 Daily "Scam or Safe?" challenge, family leaderboard, certificate, more regional languages, voice narration, new scam packs.
