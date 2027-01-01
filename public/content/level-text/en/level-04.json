@@ -1,0 +1,162 @@
+{
+  "title": "Fake customer care",
+  "bankName": "Bijli Buddy practice",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "home": {
+      "title": "Bijli Buddy · account",
+      "messages": {
+        "service-ok": {
+          "speaker": "Bijli Buddy · genuine notice",
+          "text": "Your service is active. The next bill is due next month."
+        },
+        "search-ad": {
+          "speaker": "Sponsored search result · fictional",
+          "text": "Top result: Bijli Buddy quick help · 00000-77220",
+          "cluePhrase": "Top result"
+        }
+      },
+      "actions": {
+        "open-support": "Open support inside the app",
+        "tap-ad": "Open search result"
+      }
+    },
+    "ringing": {
+      "title": "Unknown support number",
+      "messages": {
+        "ring": {
+          "speaker": "Phone",
+          "text": "Practice call from 00000-77220"
+        }
+      },
+      "actions": {
+        "answer": "Answer",
+        "decline": "Decline"
+      }
+    },
+    "call": {
+      "title": "Quick-help caller",
+      "messages": {
+        "offer": {
+          "speaker": "Caller · fictional help desk",
+          "text": "I can fix your bill immediately. Stay with me.",
+          "cluePhrase": "immediately"
+        },
+        "share": {
+          "speaker": "Caller · fictional help desk",
+          "text": "Install the practice helper and allow screen sharing.",
+          "cluePhrase": "screen sharing"
+        },
+        "rush": {
+          "speaker": "Caller · fictional help desk",
+          "text": "Do it now so your service stays on."
+        },
+        "offer-b": {
+          "speaker": "Caller · fictional help desk",
+          "text": "I am the only agent who can clear this notice."
+        },
+        "share-b": {
+          "speaker": "Caller · fictional help desk",
+          "text": "Tap allow; I need to see your screen.",
+          "cluePhrase": "see your screen"
+        },
+        "rush-b": {
+          "speaker": "Caller · fictional help desk",
+          "text": "The offer closes in seconds."
+        }
+      },
+      "actions": {
+        "hang": "Hang up",
+        "allow-share": "Allow practice screen share"
+      }
+    },
+    "verified": {
+      "title": "Bijli Buddy · in-app support",
+      "messages": {
+        "support-ok": {
+          "speaker": "Bijli Buddy · genuine support",
+          "text": "Your service is active. This app has no urgent account issue."
+        }
+      },
+      "actions": {
+        "report-ad": "Report on Chakshu · practice",
+        "finish": "Close support"
+      }
+    },
+    "safe": {
+      "title": "Call ended",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You ended the unexpected call and kept control of your phone."
+        }
+      },
+      "actions": {
+        "support": "Check in-app support",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Screen access warning",
+      "messages": {
+        "loss-result": {
+          "speaker": "Cyber Didi",
+          "text": "Practice screen access was allowed. Personal Data and calm fell."
+        }
+      },
+      "actions": {
+        "report-call": "Report on Chakshu · practice",
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "ad": "The number came from a sponsored search result.",
+    "share": "The caller asks to view your screen."
+  },
+  "scamCard": {
+    "cardTitle": "Fake customer care",
+    "cardTrick": "Unsolicited screen sharing",
+    "cardWarning": "A fake support agent may ask to see or control your screen.",
+    "cardDefense": "End the contact and open support from the known app yourself."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You ended the unexpected helper call.",
+      "risk": "Screen viewing could expose messages and account activity.",
+      "habit": "Never grant remote access to an unsolicited caller.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "You used the genuine support tile in the practice app.",
+      "risk": "A search ad can imitate a real help desk.",
+      "habit": "Find support from the app you opened yourself.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You confirmed the service notice and reported the fake number.",
+      "risk": "Allowing screen sharing could expose private messages.",
+      "habit": "Keep remote access off unless you initiated trusted support.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "You saw the simulated screen access warning.",
+      "risk": "A caller could watch codes or guide a payment.",
+      "habit": "Do not install or allow screen-sharing tools for callers.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    }
+  }
+}
