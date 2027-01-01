@@ -111,6 +111,9 @@ for (const id of expectedLevelIds) {
   assert.equal(engine.currentScene(safeRun).ending.kind, "safe");
   assert.ok(["loss", "data", "fee"].includes(engine.currentScene(unsafeRun).ending.kind));
   assert.equal(engine.currentScene(reportRun).ending.kind, "reported");
+  assert.equal(engine.starsFor(safeRun), 2, `Level ${id} clean safe route must earn two stars`);
+  assert.ok(engine.starsFor(unsafeRun) <= 1, `Level ${id} unsafe consequence route must not earn a clean-route score`);
+  assert.equal(engine.starsFor(reportRun), 3, `Level ${id} safe report route must earn three stars`);
   assert.ok(unsafeRun.meters.money < 100 || unsafeRun.meters.data < 100 || unsafeRun.meters.peace < 100, `Level ${id} unsafe route must show a meter consequence`);
   packs.push(en);
   console.log(`Level ${id}: English/Hindi load, safe route, unsafe route, report route, genuine content, and scam card passed.`);
