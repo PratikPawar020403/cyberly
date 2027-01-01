@@ -1,0 +1,113 @@
+{
+  "title": "QR refund",
+  "bankName": "Bazaar Buddy practice",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "market": {
+      "title": "Bazaar Buddy · sofa chat",
+      "messages": {
+        "pickup": {
+          "speaker": "Aarav · genuine buyer",
+          "text": "Could I see the sofa Saturday and pay at pickup?"
+        },
+        "qr-message": {
+          "speaker": "Unknown buyer · fictional",
+          "text": "Scan this QR to receive my refund/payment. It only takes a second.",
+          "cluePhrase": "receive"
+        }
+      },
+      "actions": {
+        "inspect-qr": "Inspect QR preview",
+        "keep-pickup": "Reply about pickup"
+      }
+    },
+    "qr": {
+      "title": "Practice payment preview",
+      "messages": {
+        "collect-request": {
+          "speaker": "Bazaar Buddy · practice",
+          "text": "Practice screen: this is a request to pay 2,000 demo coins, not a payment coming to you.",
+          "cluePhrase": "request to pay"
+        }
+      },
+      "actions": {
+        "decline-qr": "Decline request",
+        "approve-qr": "Approve demo collect request"
+      }
+    },
+    "safe": {
+      "title": "Marketplace chat",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You kept the sofa chat and declined the unexpected payment request."
+        }
+      },
+      "actions": {
+        "report": "Report on Chakshu · practice",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Payment alert",
+      "messages": {
+        "loss-result": {
+          "speaker": "Practice bank",
+          "text": "A simulated outgoing payment was approved. No real money moved."
+        }
+      },
+      "actions": {
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "receive": "The buyer says scanning a QR will pay you.",
+    "collect": "The screen is a collect request, not a refund."
+  },
+  "scamCard": {
+    "cardTitle": "The QR refund",
+    "cardTrick": "Payment request disguised as a refund",
+    "cardWarning": "A QR code can ask the scanner to send money.",
+    "cardDefense": "Do not scan a buyer's code to receive money. Check payments in your own app."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You kept the conversation on the real pickup.",
+      "risk": "Approving a collect request could send money out.",
+      "habit": "Read what a payment screen asks you to do.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "You inspected the QR preview before acting.",
+      "risk": "A refund label can hide a request for your money.",
+      "habit": "Check the direction of every payment.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You rejected the collect request and filed a practice report.",
+      "risk": "Approving it could have sent the practice amount to the stranger.",
+      "habit": "Read the final payment confirmation carefully.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "You saw the outgoing practice payment alert.",
+      "risk": "The QR asked you to pay; it did not send a refund.",
+      "habit": "Never approve an unexpected collect request.",
+      "realLife": "If real money was taken, call 1930 and your bank immediately."
+    }
+  }
+}
