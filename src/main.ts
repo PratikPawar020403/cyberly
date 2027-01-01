@@ -367,11 +367,27 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
     </section>`;
   }
   if (scene.view === "call") {
-    return `<section class="active-call-screen" aria-labelledby="phone-scene-title">
+    const isLiveChat = scene.channel === "chat";
+    const isVideoCall = session.pack.definition.id === 9;
+    const variant = currentVariant(session);
+    const elapsed = callElapsedSeconds(session, now);
+    const hasMore = (variant?.events ?? []).some((e) => e.atSecond > elapsed);
+    const widget = renderSceneWidget(session, copy);
+    if (isLiveChat) {
+      return `<section class="active-call-screen live-chat-screen" aria-labelledby="phone-scene-title">
+        <div class="phone-section-title"><span class="app-icon chat-icon" aria-hidden="true">💬</span><div><p>${copy.channelChat}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.title)}</h1></div><span class="chat-status-pill">${hasMore ? (language === "hi" ? "टाइप कर रहे हैं…" : "typing…") : (language === "hi" ? "ऑनलाइन" : "Online")}</span></div>
+        <div class="call-feed" id="call-feed" aria-live="polite">${messageFeed || `<p class="call-waiting">…</p>`}${hasMore ? `<p class="typing-bubble">…</p>` : ""}</div>
+        ${widget}
+        <div class="call-actions">${actionButtons}</div>
+      </section>`;
+    }
+    return `<section class="active-call-screen${isVideoCall ? " video-call-screen" : ""}" aria-labelledby="phone-scene-title">
       <h1 class="sr-only" id="phone-scene-title">${escapeHtml(text.title)} · ${copy.channelCall}</h1>
+      ${isVideoCall ? `<div class="video-call-badge">● LIVE VIDEO</div>` : ""}
       <div class="call-avatar-small" aria-hidden="true"><span></span></div>
       <p class="call-caller-number">${escapeHtml(text.callerNumber)}</p>
       <div class="call-feed" id="call-feed" aria-live="polite">${messageFeed || `<p class="call-waiting">…</p>`}</div>
+      ${widget}
       <div class="call-actions">${actionButtons}</div>
     </section>`;
   }
@@ -379,7 +395,8 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
     return `<section class="reply-screen" aria-labelledby="phone-scene-title"><h1 class="sr-only" id="phone-scene-title">${copy.channelCall}</h1><div class="reply-feed">${messageFeed}</div><div class="reply-actions">${actionButtons}</div></section>`;
   }
   if (scene.view === "feed") {
-    return `<section class="phone-detail-screen feed-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon feed-icon" aria-hidden="true">▣</span><div><p>${escapeHtml(channels[scene.channel])}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.title)}</h1></div></div><div class="message-list feed-items">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
+    const widget = renderSceneWidget(session, copy);
+    return `<section class="phone-detail-screen feed-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon feed-icon" aria-hidden="true">≡</span><div><p>${escapeHtml(channels[scene.channel])}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.title)}</h1></div></div>${widget}<div class="message-list feed-items">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
   }
   if (scene.view === "sms") {
     return `<section class="phone-detail-screen sms-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon sms-icon">SMS</span><div><p>${copy.channelSms}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.bankName)}</h1></div></div>
@@ -397,7 +414,7 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
   }
   if (scene.view === "bank") {
     return `<section class="phone-detail-screen bank-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h1 id="phone-scene-title">${escapeHtml(text.bankName)}</h1></div></div>
-      <article class="practice-account"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.meters.money}</strong><small>${copy.practiceTag} · fictional account</small></article>
+      <article class="practice-account"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.meters.money}</strong><small>${copy.practiceTag} · sample account</small></article>
       <article class="practice-card"><span>${escapeHtml(text.scenes.bank.messages["bank-card"].speaker)}</span><p>${escapeHtml(text.scenes.bank.messages["bank-card"].text)}</p><strong>${copy.cardNumber}: ${escapeHtml(text.cardNumber)}</strong></article>
       <div class="phone-action-list">${actionButtons}</div>
     </section>`;
@@ -409,6 +426,65 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
     </section>`;
   }
   return renderOutcomeBody(session, copy, messageFeed);
+}
+
+function renderSceneWidget(session: LevelSession, _copy: Copy): string {
+  const id = session.pack.definition.id;
+  const sceneId = currentScene(session).id;
+  const hi = language === "hi";
+  const heroLabel = selectedHero === "sunita" ? (hi ? "सुनीता जी" : "Sunita ji") : (hi ? "शर्मा जी" : "Sharma ji");
+  if (id === 2 && sceneId === "fake-page") {
+    return `<div class="sim-widget kyc-widget">
+      <div class="widget-url">🔒 asha-verify.example/kyc</div>
+      <div class="widget-form-grid">
+        <div><small>${hi ? "नाम" : "Name"}</small><strong>${heroLabel}</strong></div>
+        <div><small>${hi ? "मोबाइल" : "Mobile"}</small><strong>98XXX-XX210</strong></div>
+        <div><small>${hi ? "खाता" : "Account"}</small><strong>XXXX-4821</strong></div>
+        <div><small>${hi ? "स्थिति" : "Status"}</small><strong class="status-warn">${hi ? "बंद होने वाला" : "Expiring"}</strong></div>
+      </div>
+    </div>`;
+  }
+  if (id === 3 && sceneId === "qr") {
+    return `<div class="sim-widget qr-widget">
+      <svg class="qr-svg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="4" fill="#fff"/><path d="M4 4h10v10H4zm2 2v6h6V6zm16-2h10v10H22zm2 2v6h6V6zM4 22h10v10H4zm2 2v6h6v-6zm12-10h4v4h-4zm4 4h4v4h-4zm-4 4h4v4h-4zm6 4h6v6h-6zm-6 4h4v2h-4z" fill="#183553"/></svg>
+      <div class="qr-details">
+        <small>${hi ? "यूपीआई कलेक्ट अनुरोध" : "UPI Collect Request"}</small>
+        <strong>${hi ? "राशि: ₹2,000 (आपके खाते से कटेंगे)" : "Pay: ₹2,000 (money goes OUT)"}</strong>
+        <span>${hi ? "पाने वाला: अनजान खरीदार" : "To: Unknown Buyer"}</span>
+      </div>
+    </div>`;
+  }
+  if (id === 4 && sceneId === "call") {
+    return `<div class="sim-widget perm-widget">
+      <strong>${hi ? "स्क्रीन शेयरिंग अनुमति?" : "Allow screen sharing?"}</strong>
+      <p>${hi ? "QuickHelp आपकी स्क्रीन, ओटीपी और बैंक ऐप देख सकेगा।" : "QuickHelp will be able to view your screen, OTPs, and banking apps."}</p>
+    </div>`;
+  }
+  if (id === 5 && sceneId === "file") {
+    return `<div class="sim-widget perm-widget">
+      <strong>${hi ? "ऐप इंस्टॉल करें: Invite.apk" : "Install app: Invite.apk?"}</strong>
+      <p>${hi ? "माँगी गई अनुमतियाँ: एसएमएस पढ़ें, संपर्क, स्टोरेज (अनजान स्रोत)" : "Requested permissions: Read SMS, Contacts, Storage (Unknown source)"}</p>
+    </div>`;
+  }
+  if (id === 8 && sceneId === "account") {
+    return `<div class="sim-widget video-fee-widget">
+      <div class="video-player-mock"><span>▶</span><div><strong>${hi ? "देव अरोड़ा प्राइज़ क्लिप" : "Dev Arora Prize Clip"}</strong><small>0:12 / 0:30</small></div></div>
+      <div class="fee-summary"><span>${hi ? "प्रोसेसिंग फीस" : "Processing fee"}</span><strong>₹499</strong></div>
+    </div>`;
+  }
+  if (id === 10 && sceneId === "recovery") {
+    const steps: Array<[string, string]> = [
+      ["save-proof", hi ? "सबूत और UTR सेव करें" : "Save alert & UTR"],
+      ["call-1930", hi ? "1930 पर कॉल करें" : "Call 1930"],
+      ["contact-bank", hi ? "बैंक से संपर्क करें" : "Contact bank"],
+      ["file-report", hi ? "cybercrime.gov.in पर रिपोर्ट" : "Report on cybercrime.gov.in"]
+    ];
+    return `<div class="sim-widget recovery-checklist">${steps.map(([actionId, label]) => {
+      const done = session.actions.includes(actionId);
+      return `<span class="recovery-step${done ? " is-done" : ""}">${done ? "✓" : "○"} ${label}</span>`;
+    }).join("")}</div>`;
+  }
+  return "";
 }
 
 function renderSceneActions(actions: SceneAction[], labels: Record<string, string>, session: LevelSession): string {

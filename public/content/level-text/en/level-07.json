@@ -25,12 +25,20 @@
       }
     },
     "terms": {
-      "title": "QuickTask · practice offer",
+      "title": "QuickTask · Live chat",
       "messages": {
         "deposit-terms": {
-          "speaker": "QuickTask",
-          "text": "Practice earnings are locked until a deposit is paid. The withdrawal rule is not shown.",
+          "speaker": "QuickTask Mentor",
+          "text": "Your 5,000 bonus is ready. Withdrawal stays locked until a 500 deposit is paid.",
           "cluePhrase": "deposit is paid"
+        },
+        "pressure-1": {
+          "speaker": "QuickTask Mentor",
+          "text": "2 slots left for today’s batch. Pay 500 now to unlock your payout."
+        },
+        "pressure-2": {
+          "speaker": "QuickTask Mentor",
+          "text": "Everyone else in the group already withdrew. Last 30 seconds!"
         }
       },
       "actions": {

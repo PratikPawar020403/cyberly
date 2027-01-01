@@ -35,7 +35,7 @@
         {
           "id": "open-tasks",
           "labelKey": "open-tasks",
-          "kind": "navigate",
+          "kind": "accept-call",
           "nextSceneId": "terms"
         },
         {
@@ -52,17 +52,44 @@
     },
     {
       "id": "terms",
-      "view": "feed",
-      "channel": "app",
+      "view": "call",
+      "channel": "chat",
       "messages": [
         {
           "id": "deposit-terms",
-          "channel": "app",
+          "channel": "chat",
           "speakerKey": "deposit-terms",
           "textKey": "deposit-terms",
           "flagKey": "deposit"
+        },
+        {
+          "id": "pressure-1",
+          "channel": "chat",
+          "speakerKey": "pressure-1",
+          "textKey": "pressure-1"
+        },
+        {
+          "id": "pressure-2",
+          "channel": "chat",
+          "speakerKey": "pressure-2",
+          "textKey": "pressure-2"
         }
       ],
+      "timelineVariants": [
+        {
+          "id": "default",
+          "events": [
+            { "atSecond": 0, "messageId": "deposit-terms" },
+            { "atSecond": 3, "messageId": "pressure-1" },
+            { "atSecond": 7, "messageId": "pressure-2" }
+          ]
+        }
+      ],
+      "timeout": {
+        "nextSceneId": "safe",
+        "score": 25,
+        "qualifiers": ["survived"]
+      },
       "actions": [
         {
           "id": "leave-task",

@@ -437,11 +437,15 @@ export function advanceSession(session: LevelSession, now = Date.now()): LevelSe
       };
     }
     if (elapsed >= scene.sequence.durationMs && scene.completeNextSceneId) {
-      return moveTo(next, scene.completeNextSceneId, now);
+      const moved = moveTo(next, scene.completeNextSceneId, now);
+      if (scene.completeNextSceneId === "recovery") {
+        return { ...moved, callStartedAt: now, callStoppedAt: null, callAccepted: true, callElapsedMs: 0, callPausedAt: null };
+      }
+      return moved;
     }
     return next;
   }
-  const timedCall = session.pack.definition.scenes.find((item) => item.view === "call" && item.timeout);
+  const timedCall = session.pack.definition.scenes.find((item) => (item.view === "call" || item.id === "recovery") && item.timeout);
   if (timedCall?.timeout && currentScene(session).view !== "outcome" && callIsLive(session) && session.callStartedAt !== null && callElapsedSeconds(session, now) >= session.pack.definition.callDurationSeconds) {
     const timeout = timedCall.timeout;
     const stopped = stopCall(session, now);
@@ -489,7 +493,12 @@ export function performAction(session: LevelSession, actionId: string, now = Dat
     return startSession(session.pack, session.attempt + 1, now);
   }
   if (action.kind === "accept-call") next = { ...next, callStartedAt: now, callStoppedAt: null, callAccepted: true, callElapsedMs: 0, callPausedAt: null };
-  if (["decline-call", "hang-up", "call-card", "report"].includes(action.kind)) next = stopCall(next, now);
+  if (["decline-call", "hang-up", "call-card", "report"].includes(action.kind) && action.nextSceneId !== scene.id) next = stopCall(next, now);
+  if (action.id === "finish-recovery") {
+    const doneAll = ["save-proof", "call-1930", "contact-bank", "file-report"].every((id) => next.actions.includes(id));
+    return moveTo(stopCall(next, now), doneAll ? "complete" : "partial", now);
+  }
+  if (action.nextSceneId === scene.id) return next;
   return moveTo(next, action.nextSceneId, now);
 }
 

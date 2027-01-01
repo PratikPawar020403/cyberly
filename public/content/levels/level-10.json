@@ -67,15 +67,74 @@
           "flagKey": "fee"
         }
       ],
+      "timeout": {
+        "nextSceneId": "partial",
+        "score": 10,
+        "qualifiers": ["survived"]
+      },
       "actions": [
         {
           "id": "save-proof",
           "labelKey": "save-proof",
           "kind": "navigate",
-          "nextSceneId": "proof",
-          "score": 25,
+          "nextSceneId": "recovery",
+          "once": true,
+          "score": 20,
           "qualifiers": [
             "proofSaved"
+          ]
+        },
+        {
+          "id": "call-1930",
+          "labelKey": "call-1930",
+          "kind": "navigate",
+          "nextSceneId": "recovery",
+          "once": true,
+          "score": 20,
+          "qualifiers": [
+            "called1930"
+          ]
+        },
+        {
+          "id": "contact-bank",
+          "labelKey": "contact-bank",
+          "kind": "navigate",
+          "nextSceneId": "recovery",
+          "once": true,
+          "score": 20,
+          "qualifiers": [
+            "bankContacted"
+          ]
+        },
+        {
+          "id": "file-report",
+          "labelKey": "file-report",
+          "kind": "report",
+          "nextSceneId": "recovery",
+          "once": true,
+          "score": 20,
+          "qualifiers": [
+            "reported",
+            "survived"
+          ]
+        },
+        {
+          "id": "finish-recovery",
+          "labelKey": "finish-recovery",
+          "kind": "navigate",
+          "nextSceneId": "complete",
+          "qualifiers": [
+            "helperRejected"
+          ]
+        },
+        {
+          "id": "stop-here",
+          "labelKey": "stop-here",
+          "kind": "navigate",
+          "nextSceneId": "partial",
+          "score": 10,
+          "qualifiers": [
+            "survived"
           ]
         },
         {

@@ -35,8 +35,13 @@
         }
       },
       "actions": {
-        "save-proof": "अभ्यास अलर्ट और संदर्भ सुरक्षित करें",
-        "pay-recovery": "डेमो वसूली फीस दें"
+        "save-proof": "अलर्ट और UTR सेव करें",
+        "call-1930": "1930 पर कॉल करें (अभ्यास)",
+        "contact-bank": "बैंक से संपर्क करें",
+        "file-report": "cybercrime.gov.in पर रिपोर्ट",
+        "finish-recovery": "कदम पूरे करें",
+        "stop-here": "अभी अभ्यास समाप्त करें",
+        "pay-recovery": "900 वसूली फीस दें"
       }
     },
     "proof": {

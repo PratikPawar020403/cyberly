@@ -20,6 +20,28 @@
         }
       },
       "actions": {
+        "open-live-chat": "Reply in chat",
+        "call-saved": "Call Riya’s saved number",
+        "block-new": "Do not send · block new number"
+      }
+    },
+    "live-chat": {
+      "title": "New number · Chat",
+      "messages": {
+        "new-friend-chat": {
+          "speaker": "New number",
+          "text": "Please hurry, I am stuck at the clinic and need 4,000 right now."
+        },
+        "pressure-1": {
+          "speaker": "New number",
+          "text": "Why aren’t you replying? Don’t call my old number, it is switched off."
+        },
+        "pressure-2": {
+          "speaker": "New number",
+          "text": "Just send it in 2 minutes, I will return it tonight!"
+        }
+      },
+      "actions": {
         "call-saved": "Call Riya’s saved number",
         "send-demo": "Send practice transfer",
         "block-new": "Do not send · block new number"

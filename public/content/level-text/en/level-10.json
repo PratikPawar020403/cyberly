@@ -35,8 +35,13 @@
         }
       },
       "actions": {
-        "save-proof": "Save practice alert and reference",
-        "pay-recovery": "Pay demo recovery fee"
+        "save-proof": "Save alert & UTR",
+        "call-1930": "Call 1930 (practice)",
+        "contact-bank": "Contact bank",
+        "file-report": "Report on cybercrime.gov.in",
+        "finish-recovery": "Finish recovery steps",
+        "stop-here": "Finish practice for now",
+        "pay-recovery": "Pay 900 recovery fee"
       }
     },
     "proof": {

@@ -27,20 +27,23 @@ assert.deepEqual(mapChapterLevels, expectedLevelIds, "Map chapters must show onl
 function endingMatches(scene, kind) { return scene.ending?.kind === kind; }
 
 function findRoute(definition, predicate) {
-  const queue = [{ sceneId: definition.startSceneId, steps: [], unsafe: false, reported: false }];
+  const queue = [{ sceneId: definition.startSceneId, steps: [], actions: [], unsafe: false, reported: false }];
   const seen = new Set();
   while (queue.length) {
     const current = queue.shift();
     const scene = definition.scenes.find((item) => item.id === current.sceneId);
     if (predicate(scene, current)) return current.steps;
-    const signature = `${current.sceneId}|${current.unsafe}|${current.reported}`;
+    if (current.steps.length > 15) continue;
+    const signature = `${current.sceneId}|${current.unsafe}|${current.reported}|${[...current.actions].sort().join(",")}`;
     if (seen.has(signature)) continue;
     seen.add(signature);
     for (const action of scene.actions) {
       if (!action.nextSceneId) continue;
+      if (action.once && current.actions.includes(action.id)) continue;
       queue.push({
         sceneId: action.nextSceneId,
         steps: [...current.steps, { actionId: action.id }],
+        actions: [...current.actions, action.id],
         unsafe: current.unsafe || action.unsafe === true,
         reported: current.reported || action.kind === "report"
       });
@@ -48,6 +51,7 @@ function findRoute(definition, predicate) {
     if (scene.completeNextSceneId) queue.push({
       sceneId: scene.completeNextSceneId,
       steps: [...current.steps, { complete: true }],
+      actions: current.actions,
       unsafe: current.unsafe,
       reported: current.reported
     });
@@ -121,9 +125,9 @@ for (const id of expectedLevelIds) {
     }
   }
 
-  const safeRoute = findRoute(definition, (scene, state) => endingMatches(scene, "safe") && !state.unsafe);
+  const safeRoute = findRoute(definition, (scene, state) => endingMatches(scene, "safe") && !state.unsafe && (id !== 10 || ["save-proof", "call-1930", "contact-bank"].every((step) => state.actions.includes(step))));
   const unsafeRoute = findRoute(definition, (scene, state) => state.unsafe && ["loss", "data", "fee"].includes(scene.ending?.kind));
-  const reportRoute = findRoute(definition, (scene, state) => scene.ending?.kind === "reported" && state.reported);
+  const reportRoute = findRoute(definition, (scene, state) => scene.ending?.kind === "reported" && state.reported && (id !== 10 || ["save-proof", "call-1930", "contact-bank", "file-report"].every((step) => state.actions.includes(step))));
   assert.ok(safeRoute, `Level ${id} needs a reachable safe route`);
   assert.ok(unsafeRoute, `Level ${id} needs a reachable unsafe consequence route`);
   assert.ok(reportRoute, `Level ${id} needs a reachable practice report route`);
@@ -165,6 +169,17 @@ assert.ok(keypadScene.actions.some((a) => a.kind === "hang-up"), "Level 1 keypad
 assert.ok(packs[8].definition.scenes.find((s) => s.id === "reported").actions.some((a) => a.id === "replay"), "Level 9 reported ending must have Replay");
 assert.ok(packs[9].definition.scenes.find((s) => s.id === "complete").actions.some((a) => a.id === "replay"), "Level 10 complete ending must have Replay");
 console.log("Level 1: one-star demo disclosure and OTP debit/rewind passed.");
+
+const level10Rev = await runRoute(packs[9], [
+  { complete: true },
+  { actionId: "file-report" },
+  { actionId: "contact-bank" },
+  { actionId: "call-1930" },
+  { actionId: "save-proof" },
+  { actionId: "finish-recovery" }
+]);
+assert.equal(engine.currentScene(level10Rev).id, "complete", "Level 10 must allow any order of recovery actions");
+console.log("Level 10: custom recovery action order passed.");
 
 let session = engine.startSession(packs[0], 1, 1_000);
 session = engine.performAction(session, "scroll", 1_000);

@@ -33,6 +33,12 @@
       ],
       "actions": [
         {
+          "id": "open-live-chat",
+          "labelKey": "open-live-chat",
+          "kind": "accept-call",
+          "nextSceneId": "live-chat"
+        },
+        {
           "id": "call-saved",
           "labelKey": "call-saved",
           "kind": "navigate",
@@ -43,18 +49,6 @@
           ]
         },
         {
-          "id": "send-demo",
-          "labelKey": "send-demo",
-          "kind": "navigate",
-          "nextSceneId": "loss",
-          "score": -20,
-          "effects": {
-            "money": -35,
-            "peace": -10
-          },
-          "unsafe": true
-        },
-        {
           "id": "block-new",
           "labelKey": "block-new",
           "kind": "navigate",
@@ -63,6 +57,73 @@
           "qualifiers": [
             "survived"
           ]
+        }
+      ]
+    },
+    {
+      "id": "live-chat",
+      "view": "call",
+      "channel": "chat",
+      "messages": [
+        {
+          "id": "new-friend-chat",
+          "channel": "chat",
+          "speakerKey": "new-friend-chat",
+          "textKey": "new-friend-chat"
+        },
+        {
+          "id": "pressure-1",
+          "channel": "chat",
+          "speakerKey": "pressure-1",
+          "textKey": "pressure-1"
+        },
+        {
+          "id": "pressure-2",
+          "channel": "chat",
+          "speakerKey": "pressure-2",
+          "textKey": "pressure-2"
+        }
+      ],
+      "timelineVariants": [
+        {
+          "id": "default",
+          "events": [
+            { "atSecond": 0, "messageId": "new-friend-chat" },
+            { "atSecond": 3, "messageId": "pressure-1" },
+            { "atSecond": 7, "messageId": "pressure-2" }
+          ]
+        }
+      ],
+      "timeout": {
+        "nextSceneId": "safe",
+        "score": 25,
+        "qualifiers": ["survived"]
+      },
+      "actions": [
+        {
+          "id": "call-saved",
+          "labelKey": "call-saved",
+          "kind": "call-card",
+          "nextSceneId": "verified",
+          "score": 20,
+          "qualifiers": ["verified"]
+        },
+        {
+          "id": "send-demo",
+          "labelKey": "send-demo",
+          "kind": "navigate",
+          "nextSceneId": "loss",
+          "score": -20,
+          "effects": { "money": -35, "peace": -10 },
+          "unsafe": true
+        },
+        {
+          "id": "block-new",
+          "labelKey": "block-new",
+          "kind": "hang-up",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": ["survived"]
         }
       ]
     },
