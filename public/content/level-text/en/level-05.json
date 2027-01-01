@@ -10,11 +10,11 @@
       "title": "Family Circle · wedding chat",
       "messages": {
         "photo": {
-          "speaker": "Auntie Meena · genuine chat",
+          "speaker": "Auntie Meena",
           "text": "The wedding photo looks lovely. See you Saturday!"
         },
         "apk-message": {
-          "speaker": "New chat number · fictional",
+          "speaker": "New chat number",
           "text": "The venue map is in an unexpected app file, Invite.apk. Install it now before the link expires.",
           "cluePhrase": "Invite.apk"
         }
@@ -87,7 +87,7 @@
   },
   "reflections": {
     "safe": {
-      "didWell": "You viewed the genuine photo and left the app file alone.",
+      "didWell": "You viewed the official photo and left the app file alone.",
       "risk": "Installing it could expose messages or codes.",
       "habit": "Check the file type before opening an attachment.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."

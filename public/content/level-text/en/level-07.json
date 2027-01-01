@@ -10,11 +10,11 @@
       "title": "Loop · short videos",
       "messages": {
         "volunteer": {
-          "speaker": "Community Library · genuine post",
+          "speaker": "Community Library post",
           "text": "The neighborhood library needs weekend volunteers. No fee; message the library desk."
         },
         "task-reel": {
-          "speaker": "QuickTask reel · fictional",
+          "speaker": "QuickTask reel",
           "text": "Earn 5,000 a day doing easy taps. Deposit 500 to unlock withdrawal.",
           "cluePhrase": "5,000 a day"
         }
@@ -28,7 +28,7 @@
       "title": "QuickTask · practice offer",
       "messages": {
         "deposit-terms": {
-          "speaker": "QuickTask · fictional",
+          "speaker": "QuickTask",
           "text": "Practice earnings are locked until a deposit is paid. The withdrawal rule is not shown.",
           "cluePhrase": "deposit is paid"
         }
@@ -66,7 +66,7 @@
       "title": "Practice withdrawal",
       "messages": {
         "loss-result": {
-          "speaker": "QuickTask · fictional",
+          "speaker": "QuickTask",
           "text": "The demo deposit was taken and practice withdrawal stayed locked."
         }
       },
@@ -87,7 +87,7 @@
   },
   "reflections": {
     "safe": {
-      "didWell": "You left the deposit offer and kept the genuine volunteer post.",
+      "didWell": "You left the deposit offer and kept the official volunteer post.",
       "risk": "The deposit could grow while withdrawals stay blocked.",
       "habit": "Do not pay to unlock a promised job reward.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."

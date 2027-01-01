@@ -10,11 +10,11 @@
       "title": "Bijli Buddy · account",
       "messages": {
         "service-ok": {
-          "speaker": "Bijli Buddy · genuine notice",
+          "speaker": "Bijli Buddy",
           "text": "Your service is active. The next bill is due next month."
         },
         "search-ad": {
-          "speaker": "Sponsored search result · fictional",
+          "speaker": "Sponsored search result",
           "text": "Top result: Bijli Buddy quick help · 00000-77220",
           "cluePhrase": "Top result"
         }
@@ -41,30 +41,30 @@
       "title": "Quick-help caller",
       "messages": {
         "offer": {
-          "speaker": "Caller · fictional help desk",
+          "speaker": "Caller",
           "text": "I can fix your bill immediately. Stay with me.",
           "cluePhrase": "immediately"
         },
         "share": {
-          "speaker": "Caller · fictional help desk",
+          "speaker": "Caller",
           "text": "Install the practice helper and allow screen sharing.",
           "cluePhrase": "screen sharing"
         },
         "rush": {
-          "speaker": "Caller · fictional help desk",
+          "speaker": "Caller",
           "text": "Do it now so your service stays on."
         },
         "offer-b": {
-          "speaker": "Caller · fictional help desk",
+          "speaker": "Caller",
           "text": "I am the only agent who can clear this notice."
         },
         "share-b": {
-          "speaker": "Caller · fictional help desk",
+          "speaker": "Caller",
           "text": "Tap allow; I need to see your screen.",
           "cluePhrase": "see your screen"
         },
         "rush-b": {
-          "speaker": "Caller · fictional help desk",
+          "speaker": "Caller",
           "text": "The offer closes in seconds."
         }
       },
@@ -77,7 +77,7 @@
       "title": "Bijli Buddy · in-app support",
       "messages": {
         "support-ok": {
-          "speaker": "Bijli Buddy · genuine support",
+          "speaker": "Bijli Buddy",
           "text": "Your service is active. This app has no urgent account issue."
         }
       },
@@ -141,7 +141,7 @@
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
     },
     "verified": {
-      "didWell": "You used the genuine support tile in the practice app.",
+      "didWell": "You used the official support tile in the practice app.",
       "risk": "A search ad can imitate a real help desk.",
       "habit": "Find support from the app you opened yourself.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."

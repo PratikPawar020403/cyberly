@@ -15,7 +15,7 @@
     {
       "id": "home",
       "view": "feed",
-      "channel": "chat",
+      "channel": "app",
       "messages": [
         {
           "id": "reel-cook",
@@ -276,8 +276,7 @@
           "id": "otp-sms",
           "channel": "sms",
           "speakerKey": "otp-sms",
-          "textKey": "otp-sms",
-          "flagKey": "otp"
+          "textKey": "otp-sms"
         }
       ],
       "actions": [

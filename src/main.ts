@@ -382,7 +382,7 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
     return `<section class="phone-detail-screen feed-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon feed-icon" aria-hidden="true">▣</span><div><p>${escapeHtml(channels[scene.channel])}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.title)}</h1></div></div><div class="message-list feed-items">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
   }
   if (scene.view === "sms") {
-    return `<section class="phone-detail-screen sms-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon sms-icon">SMS</span><div><p>${copy.channelSms}</p><h1 id="phone-scene-title">${escapeHtml(text.bankName)}</h1></div></div>
+    return `<section class="phone-detail-screen sms-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon sms-icon">SMS</span><div><p>${copy.channelSms}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.bankName)}</h1></div></div>
       <div class="message-list sms-feed">${messageFeed}</div><div class="phone-action-list">${actionButtons}</div></section>`;
   }
   if (scene.view === "keypad") {
@@ -403,7 +403,7 @@ function renderSceneBody(session: LevelSession, copy: Copy, channels: Record<Cha
     </section>`;
   }
   if (scene.view === "debit-sequence") {
-    return `<section class="phone-detail-screen debit-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h1 id="phone-scene-title">${escapeHtml(text.bankName)}</h1></div></div>
+    return `<section class="phone-detail-screen debit-screen" aria-labelledby="phone-scene-title"><div class="phone-section-title"><span class="app-icon bank-icon">S</span><div><p>${copy.channelApp}</p><h1 id="phone-scene-title">${escapeHtml(sceneText.title ?? text.bankName)}</h1></div></div>
       <article class="balance-drop" data-terminal="${session.meters.money === 0 ? "true" : "false"}"><span>${copy.practiceBalance}</span><strong class="practice-balance-value">${session.sequenceBalance}</strong><div class="balance-track"><span style="width:${session.sequenceBalance}%"></span></div></article>
       <div class="message-list sequence-feed" id="sequence-feed" aria-live="polite">${messageFeed}</div>
     </section>`;

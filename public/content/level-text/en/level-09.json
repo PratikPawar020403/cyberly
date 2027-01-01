@@ -10,7 +10,7 @@
       "title": "ParcelPath · tracking",
       "messages": {
         "parcel-real": {
-          "speaker": "ParcelPath · genuine notice",
+          "speaker": "ParcelPath",
           "text": "Your parcel is at the local hub. No payment is due."
         },
         "video-invite": {
@@ -40,21 +40,21 @@
       "title": "Video caller",
       "messages": {
         "claim": {
-          "speaker": "Caller · fictional video",
+          "speaker": "Caller",
           "text": "I am an officer. Your parcel is linked to a case.",
           "cluePhrase": "I am an officer"
         },
         "secrecy": {
-          "speaker": "Caller · fictional video",
+          "speaker": "Caller",
           "text": "Do not tell anyone. Send a clearance deposit now.",
           "cluePhrase": "Do not tell anyone"
         },
         "claim-b": {
-          "speaker": "Caller · fictional video",
+          "speaker": "Caller",
           "text": "Stay on video while we investigate your parcel."
         },
         "secrecy-b": {
-          "speaker": "Caller · fictional video",
+          "speaker": "Caller",
           "text": "Transfer the practice clearance fee to close this case.",
           "cluePhrase": "Transfer"
         }
@@ -68,7 +68,7 @@
       "title": "ParcelPath · practice tracking",
       "messages": {
         "parcel-check": {
-          "speaker": "ParcelPath · genuine app",
+          "speaker": "ParcelPath app",
           "text": "The parcel is at the local hub. The courier does not request a clearance fee."
         }
       },

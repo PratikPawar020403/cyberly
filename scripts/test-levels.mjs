@@ -85,7 +85,16 @@ for (const id of expectedLevelIds) {
   const allEnglish = JSON.stringify(en.text);
   const allHindi = JSON.stringify(hi.text);
   assert.doesNotMatch(`${allEnglish}${allHindi}`, /https?:\/\/|<a\b|href\s*=|tel:/i, `Level ${id} must not create real links or calls`);
-  assert.match(allEnglish, /genuine|official|saved contact|public-safety|no payment/i, `Level ${id} needs a usable genuine message or contact`);
+  assert.match(allEnglish, /official|saved contact|public-safety|no payment|local hub|monthly statement|never to share one-time codes|pay at pickup|service is active|Saturday|volunteer|safety tip/i, `Level ${id} needs a usable safe message or contact`);
+  for (const scene of definition.scenes) {
+    for (const msg of scene.messages) {
+      const enSpeaker = en.text.scenes[scene.id].messages[msg.id]?.speaker ?? "";
+      const hiSpeaker = hi.text.scenes[scene.id].messages[msg.id]?.speaker ?? "";
+      assert.doesNotMatch(enSpeaker, /\b(fictional|genuine|lookalike)\b/i, `Level ${id} EN speaker "${enSpeaker}" must not give away the answer`);
+      assert.doesNotMatch(hiSpeaker, /(काल्पनिक|असली|मिलता-जुलता)/, `Level ${id} HI speaker "${hiSpeaker}" must not give away the answer`);
+      assert.notEqual(en.text.scenes[scene.id].messages[msg.id]?.cluePhrase, "only for this game");
+    }
+  }
   for (const scene of definition.scenes) {
     assert.ok(en.text.scenes[scene.id] && hi.text.scenes[scene.id], `Level ${id} scene ${scene.id} needs English and Hindi text`);
     for (const msg of scene.messages) {

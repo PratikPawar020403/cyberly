@@ -7,14 +7,14 @@
   "startingBalance": 100,
   "scenes": {
     "daily": {
-      "title": "Asha Bank · home",
+      "title": "Phone notifications",
       "messages": {
         "statement": {
-          "speaker": "Asha Bank · genuine notice",
+          "speaker": "Asha Bank",
           "text": "Your monthly statement is ready in the app."
         },
         "sms-alert": {
-          "speaker": "Unknown SMS · fictional",
+          "speaker": "Unknown SMS",
           "text": "FINAL TODAY: your account closes unless KYC is updated. Tap asha-verify.example",
           "cluePhrase": "FINAL TODAY"
         }
@@ -27,7 +27,7 @@
       "title": "Message inbox",
       "messages": {
         "kyc": {
-          "speaker": "Asha Bank · lookalike sender",
+          "speaker": "Asha Bank (ASHABK)",
           "text": "Your account will close today. Open asha-verify.example now.",
           "cluePhrase": "Open asha-verify.example now"
         }
@@ -42,7 +42,7 @@
       "title": "Practice link preview",
       "messages": {
         "fake-signin": {
-          "speaker": "Practice browser · fictional",
+          "speaker": "Practice browser",
           "text": "This copied page asks you to continue. A demo account is already filled in; no typing is needed."
         }
       },
@@ -55,7 +55,7 @@
       "title": "Asha Bank · practice app",
       "messages": {
         "real-kyc": {
-          "speaker": "Asha Bank · genuine notice",
+          "speaker": "Asha Bank",
           "text": "Your KYC is current. No update is due."
         }
       },
@@ -119,7 +119,7 @@
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
     },
     "verified": {
-      "didWell": "You checked the genuine statement inside the practice app.",
+      "didWell": "You checked the official statement inside the practice app.",
       "risk": "Following the SMS link could expose data.",
       "habit": "Treat urgent links as unverified.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."

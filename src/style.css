@@ -248,7 +248,7 @@ h1, h2 { font-family: "Manrope", "Noto Sans Devanagari", sans-serif; }
 .phone-caller strong { font-size: 10px; }
 .message-list { padding: 9px; display: grid; gap: 8px; border: 1px solid #e0e8e4; border-radius: 0 0 13px 13px; background: #eef3f0; }
 .sim-message { max-width: 96%; padding: 9px 10px; border: 1px solid #dce6e1; border-radius: 11px 11px 11px 4px; background: #fff; }
-.message-sms { justify-self: end; border-radius: 11px 11px 4px 11px; background: #e6f3ea; }
+.message-sms { justify-self: start; border-radius: 11px 11px 11px 4px; background: #e6f3ea; }
 .message-app { justify-self: center; max-width: 100%; border-radius: 10px; background: #fff; }
 .message-meta { margin-bottom: 4px; display: grid; gap: 3px; color: #62746d; font-size: 9px; font-weight: 700; }
 .message-meta span:first-child { color: #477664; text-transform: uppercase; letter-spacing: .05em; }
@@ -1111,9 +1111,9 @@ body:has(.home-screen) {
 .meter-card[data-meter="peace"] .meter-track span { background: #8fc4ff; }
 .phone-experience { width: min(100%, 760px); min-height: 0; margin: 0 auto; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; }
 .incoming-call-screen { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 4px 16px; text-align: center; }
-.caller-hood { position: relative; width: clamp(132px, 27vh, 190px); aspect-ratio: 1; margin: 2px 0 15px; display: grid; place-items: center; border: 1px solid #d2e3ff35; border-radius: 50%; background: radial-gradient(circle, #4d6d9340, #0a1c35 69%); box-shadow: 0 0 0 10px #a4c8ff0a, 0 0 0 20px #a4c8ff06; animation: callerPulse 2.1s ease-in-out infinite; }
-.caller-hood::before { content: ""; width: 58%; height: 66%; border-radius: 48% 48% 27% 27%; background: linear-gradient(130deg, #172a45, #050d1d 65%); clip-path: polygon(50% 0, 88% 18%, 100% 55%, 84% 76%, 92% 100%, 8% 100%, 16% 76%, 0 55%, 12% 18%); box-shadow: inset 0 5px 13px #7890ab20; }
-.caller-hood span { position: absolute; top: 34%; width: 31%; height: 30%; border-radius: 50% 50% 44% 44%; background: #071122; }
+.caller-hood { position: relative; width: clamp(132px, 27vh, 190px); aspect-ratio: 1; margin: 2px 0 15px; display: grid; place-items: center; overflow: hidden; border: 1px solid #d2e3ff35; border-radius: 50%; background: radial-gradient(circle, #35547a, #172f4f 72%); box-shadow: 0 0 0 10px #a4c8ff0a, 0 0 0 20px #a4c8ff06; animation: callerPulse 2.1s ease-in-out infinite; }
+.caller-hood::before { content: ""; position: absolute; bottom: 0; width: 62%; height: 34%; border-radius: 50% 50% 0 0; background: #89a7c7; }
+.caller-hood span { position: absolute; top: 24%; width: 32%; height: 32%; border-radius: 50%; background: #89a7c7; }
 .incoming-copy > p { margin: 0 0 4px; color: #a7bdd8; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .incoming-copy h1 { margin: 0; color: #fff4ce; font-size: clamp(20px, 5.5vw, 27px); line-height: 1.18; }
 .incoming-copy > span { display: block; margin-top: 7px; color: #a9bad0; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
@@ -1131,9 +1131,9 @@ body:has(.home-screen) {
 .action-accept:hover { background: #39b97e; }
 .device-action.action-danger:hover { background: #e26363; }
 .active-call-screen { min-height: 100%; display: flex; flex-direction: column; padding: 2px 3px 8px; }
-.call-avatar-small { position: relative; width: 54px; height: 54px; margin: 4px auto 3px; display: grid; place-items: center; overflow: hidden; border: 1px solid #c2d2e440; border-radius: 50%; background: #172f50; }
-.call-avatar-small::before { content: ""; width: 36px; height: 40px; border-radius: 48% 48% 25% 25%; background: #071122; clip-path: polygon(50% 0, 90% 18%, 100% 55%, 82% 78%, 95% 100%, 5% 100%, 18% 78%, 0 55%, 10% 18%); }
-.call-avatar-small span { position: absolute; top: 19px; width: 18px; height: 19px; border-radius: 50%; background: #050d1d; }
+.call-avatar-small { position: relative; width: 54px; height: 54px; margin: 4px auto 3px; display: grid; place-items: center; overflow: hidden; border: 1px solid #c2d2e440; border-radius: 50%; background: #26456c; }
+.call-avatar-small::before { content: ""; position: absolute; bottom: 0; width: 34px; height: 18px; border-radius: 50% 50% 0 0; background: #89a7c7; }
+.call-avatar-small span { position: absolute; top: 12px; width: 17px; height: 17px; border-radius: 50%; background: #89a7c7; }
 .call-caller-number { margin: 0 0 7px; color: #abbdd3; font-size: 10px; text-align: center; letter-spacing: .08em; }
 .call-feed { min-height: 0; max-height: none; flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 5px 2px 10px; }
 .call-feed .sim-message { max-width: 90%; padding: 9px 11px; border: 1px solid #ffffff24; border-radius: 14px 14px 14px 4px; background: #263e5c; box-shadow: 0 4px 12px #050f1d20; }

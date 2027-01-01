@@ -1,6 +1,6 @@
 {
   "title": "The OTP call",
-  "bankName": "Loop · home",
+  "bankName": "Suraksha Bank",
   "callerNumber": "00000-12345",
   "cardNumber": "00000-11111",
   "fakeOtp": "563184",
@@ -10,11 +10,11 @@
       "title": "Loop · short videos",
       "messages": {
         "reel-cook": {
-          "speaker": "Mina’s kitchen · genuine reel",
+          "speaker": "Mina’s kitchen",
           "text": "A cooking creator shares a quick lemon-rice recipe."
         },
         "reel-safety": {
-          "speaker": "SafeSteps · genuine reel",
+          "speaker": "SafeSteps",
           "text": "A creator reminds viewers never to share one-time codes."
         }
       },
@@ -39,46 +39,46 @@
       "title": "Unknown caller",
       "messages": {
         "open-a": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "Your card will be blocked in ten minutes. I am calling from Suraksha Bank.",
           "cluePhrase": "ten minutes"
         },
         "otp-a": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "Read me the code that just arrived so I can protect your account.",
           "cluePhrase": "Read me the code"
         },
         "threat-a": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "If you disconnect, the block becomes permanent.",
           "cluePhrase": "permanent"
         },
         "open-b": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "I’m from the card safety desk. This takes only a moment."
         },
         "otp-b": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "Tell me the six digits on your practice message.",
           "cluePhrase": "six digits"
         },
         "threat-b": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "Your account will be frozen if you wait.",
           "cluePhrase": "frozen"
         },
         "open-c": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "This is an urgent card verification call.",
           "cluePhrase": "urgent"
         },
         "otp-c": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "The code is needed to cancel the block. Share it now.",
           "cluePhrase": "Share it now"
         },
         "threat-c": {
-          "speaker": "Caller · fictional bank",
+          "speaker": "Caller",
           "text": "You have seconds before I close this case.",
           "cluePhrase": "seconds"
         }
@@ -107,9 +107,8 @@
       "title": "Practice SMS",
       "messages": {
         "otp-sms": {
-          "speaker": "Suraksha Bank · fictional SMS",
-          "text": "Practice OTP: 563184. This fictional code is only for this game.",
-          "cluePhrase": "only for this game"
+          "speaker": "Suraksha Bank",
+          "text": "One-time code: 563184. Never share this code with anyone."
         }
       },
       "actions": {
@@ -140,7 +139,7 @@
       }
     },
     "demo-id": {
-      "title": "Fictional demo detail",
+      "title": "demo detail",
       "messages": {
         "demo-detail": {
           "speaker": "Practice screen",
@@ -157,7 +156,7 @@
       "messages": {
         "id-shared": {
           "speaker": "Cyber Didi",
-          "text": "Only the fictional demo ID was shared. No real details were entered."
+          "text": "Only the demo ID was shared. No real details were entered."
         }
       },
       "actions": {
@@ -228,7 +227,7 @@
       "messages": {
         "data-result": {
           "speaker": "Cyber Didi",
-          "text": "The caller received only the fictional demo ID. Practice money stayed safe."
+          "text": "The caller received only the demo ID. Practice money stayed safe."
         }
       },
       "actions": {
@@ -284,7 +283,7 @@
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
     },
     "data": {
-      "didWell": "You stopped after sharing only a fictional demo ID.",
+      "didWell": "You stopped after sharing only a demo ID.",
       "risk": "Even harmless-looking account details can help a scammer target you.",
       "habit": "Share no account details on an incoming call.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."

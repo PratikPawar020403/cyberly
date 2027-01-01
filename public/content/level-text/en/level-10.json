@@ -25,11 +25,11 @@
           "text": "A demo transfer of 8,400 is shown as unauthorized. Practice reference: DEMO-UTR-104."
         },
         "security-notice": {
-          "speaker": "Asha Bank · genuine notice",
+          "speaker": "Asha Bank",
           "text": "We will never ask for your one-time code on a call. This genuine practice security notice needs no action."
         },
         "helper": {
-          "speaker": "New number · fictional helper",
+          "speaker": "New number",
           "text": "I can get your money back. Pay my 900 recovery fee now.",
           "cluePhrase": "Pay my 900 recovery fee now"
         }
@@ -80,7 +80,7 @@
       "messages": {
         "portal-copy": {
           "speaker": "Practice guide",
-          "text": "In real life, file at cybercrime.gov.in. The game uses only fictional prefilled practice details; nothing will be sent."
+          "text": "In real life, file at cybercrime.gov.in. The game uses only prefilled practice details; nothing will be sent."
         }
       },
       "actions": {

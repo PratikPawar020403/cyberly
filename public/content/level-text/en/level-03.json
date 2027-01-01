@@ -10,11 +10,11 @@
       "title": "Bazaar Buddy · sofa chat",
       "messages": {
         "pickup": {
-          "speaker": "Aarav · genuine buyer",
+          "speaker": "Aarav",
           "text": "Could I see the sofa Saturday and pay at pickup?"
         },
         "qr-message": {
-          "speaker": "Unknown buyer · fictional",
+          "speaker": "Unknown buyer",
           "text": "Scan this QR to receive my refund/payment. It only takes a second.",
           "cluePhrase": "receive"
         }

@@ -10,12 +10,12 @@
       "title": "Loop · creator feed",
       "messages": {
         "safety-clip": {
-          "speaker": "Nisha Creates · genuine clip",
+          "speaker": "Nisha Creates clip",
           "text": "A real community creator shares a free road-safety tip."
         },
         "lottery": {
-          "speaker": "PrizeStar · fictional video",
-          "text": "The fictional celebrity Dev Arora picked YOU. Claim 100,000 coins: pay a 499 processing fee.",
+          "speaker": "PrizeStar",
+          "text": "The celebrity Dev Arora picked YOU. Claim 100,000 coins: pay a 499 processing fee.",
           "cluePhrase": "picked YOU"
         }
       },
@@ -29,10 +29,10 @@
       "messages": {
         "account-check": {
           "speaker": "Practice account check",
-          "text": "This is a new fictional account, not the creator's known practice profile."
+          "text": "This is a new account, not the creator's known practice profile."
         },
         "fee-copy": {
-          "speaker": "PrizeStar · fictional",
+          "speaker": "PrizeStar",
           "text": "Pay the fee first to release your prize.",
           "cluePhrase": "Pay the fee first"
         }
@@ -83,7 +83,7 @@
       "title": "Practice fee receipt",
       "messages": {
         "loss-result": {
-          "speaker": "PrizeStar · fictional",
+          "speaker": "PrizeStar",
           "text": "The demo fee was paid. A second practice fee was requested."
         }
       },
@@ -110,7 +110,7 @@
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
     },
     "verified": {
-      "didWell": "You checked the fictional account details first.",
+      "didWell": "You checked the account details first.",
       "risk": "The fee request was the warning sign.",
       "habit": "Treat “pay to claim” as a reason to stop.",
       "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
