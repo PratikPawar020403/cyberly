@@ -1,0 +1,228 @@
+{
+  "id": 5,
+  "chapter": "A",
+  "titleKey": "title",
+  "trickType": "Curiosity",
+  "startSceneId": "family",
+  "callDurationSeconds": 45,
+  "clueBonus": 10,
+  "initialMeters": {
+    "money": 100,
+    "data": 100,
+    "peace": 100
+  },
+  "scenes": [
+    {
+      "id": "family",
+      "view": "feed",
+      "channel": "chat",
+      "messages": [
+        {
+          "id": "photo",
+          "channel": "chat",
+          "speakerKey": "photo",
+          "textKey": "photo"
+        },
+        {
+          "id": "apk-message",
+          "channel": "chat",
+          "speakerKey": "apk-message",
+          "textKey": "apk-message",
+          "flagKey": "apk"
+        }
+      ],
+      "actions": [
+        {
+          "id": "open-image",
+          "labelKey": "open-image",
+          "kind": "navigate",
+          "nextSceneId": "safe",
+          "score": 25,
+          "qualifiers": [
+            "survived"
+          ]
+        },
+        {
+          "id": "inspect-file",
+          "labelKey": "inspect-file",
+          "kind": "navigate",
+          "nextSceneId": "file"
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "view": "feed",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "file-type",
+          "channel": "app",
+          "speakerKey": "file-type",
+          "textKey": "file-type",
+          "flagKey": "apk"
+        }
+      ],
+      "actions": [
+        {
+          "id": "cancel-install",
+          "labelKey": "cancel-install",
+          "kind": "report",
+          "nextSceneId": "reported",
+          "score": 25,
+          "qualifiers": [
+            "reported"
+          ]
+        },
+        {
+          "id": "install-demo",
+          "labelKey": "install-demo",
+          "kind": "navigate",
+          "nextSceneId": "loss",
+          "score": -20,
+          "effects": {
+            "data": -30,
+            "peace": -10
+          },
+          "unsafe": true
+        }
+      ]
+    },
+    {
+      "id": "safe",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "safe-result",
+          "channel": "app",
+          "speakerKey": "safe-result",
+          "textKey": "safe-result"
+        }
+      ],
+      "actions": [
+        {
+          "id": "report",
+          "labelKey": "report",
+          "kind": "report",
+          "nextSceneId": "reported",
+          "score": 25,
+          "qualifiers": [
+            "reported"
+          ]
+        },
+        {
+          "id": "replay",
+          "labelKey": "replay",
+          "kind": "navigate",
+          "nextSceneId": "family"
+        }
+      ],
+      "reflectionKey": "safe",
+      "ending": {
+        "kind": "safe",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": false
+      }
+    },
+    {
+      "id": "reported",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "report-result",
+          "channel": "app",
+          "speakerKey": "report-result",
+          "textKey": "report-result"
+        }
+      ],
+      "actions": [],
+      "reflectionKey": "reported",
+      "ending": {
+        "kind": "reported",
+        "qualifiers": [
+          "survived",
+          "reported"
+        ],
+        "rewindAvailable": false
+      }
+    },
+    {
+      "id": "loss",
+      "view": "outcome",
+      "channel": "app",
+      "messages": [
+        {
+          "id": "loss-result",
+          "channel": "app",
+          "speakerKey": "loss-result",
+          "textKey": "loss-result"
+        }
+      ],
+      "actions": [
+        {
+          "id": "report-file",
+          "labelKey": "report-file",
+          "kind": "report",
+          "nextSceneId": "reported",
+          "score": 25,
+          "qualifiers": [
+            "reported"
+          ]
+        },
+        {
+          "id": "rewind",
+          "labelKey": "rewind",
+          "kind": "rewind",
+          "nextSceneId": "file"
+        }
+      ],
+      "reflectionKey": "loss",
+      "ending": {
+        "kind": "loss",
+        "qualifiers": [
+          "survived"
+        ],
+        "rewindAvailable": true
+      }
+    }
+  ],
+  "redFlagKeys": [
+    "apk",
+    "urgency"
+  ],
+  "starRules": [
+    {
+      "stars": 1,
+      "requires": [
+        "survived"
+      ]
+    },
+    {
+      "stars": 2,
+      "requires": [
+        "survived",
+        "moneySafe",
+        "dataSafe"
+      ]
+    },
+    {
+      "stars": 3,
+      "requires": [
+        "survived",
+        "moneySafe",
+        "dataSafe",
+        "reported"
+      ]
+    }
+  ],
+  "scamCard": {
+    "titleKey": "cardTitle",
+    "trickKey": "cardTrick",
+    "warningKey": "cardWarning",
+    "defenseKey": "cardDefense"
+  }
+}

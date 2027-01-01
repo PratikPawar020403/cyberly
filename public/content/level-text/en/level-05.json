@@ -1,0 +1,114 @@
+{
+  "title": "Wedding invite file",
+  "bankName": "Family Circle practice",
+  "callerNumber": "00000-12345",
+  "cardNumber": "00000-11111",
+  "fakeOtp": "563184",
+  "startingBalance": 100,
+  "scenes": {
+    "family": {
+      "title": "Family Circle · wedding chat",
+      "messages": {
+        "photo": {
+          "speaker": "Auntie Meena · genuine chat",
+          "text": "The wedding photo looks lovely. See you Saturday!"
+        },
+        "apk-message": {
+          "speaker": "New chat number · fictional",
+          "text": "The venue map is in an unexpected app file, Invite.apk. Install it now before the link expires.",
+          "cluePhrase": "Invite.apk"
+        }
+      },
+      "actions": {
+        "open-image": "Open wedding photo",
+        "inspect-file": "Inspect attachment"
+      }
+    },
+    "file": {
+      "title": "Attachment details",
+      "messages": {
+        "file-type": {
+          "speaker": "Practice file preview",
+          "text": "File type: Android app package (.apk). It is not an image or map.",
+          "cluePhrase": "app package"
+        }
+      },
+      "actions": {
+        "cancel-install": "Report on Chakshu · practice",
+        "install-demo": "Install practice app"
+      }
+    },
+    "safe": {
+      "title": "Family chat",
+      "messages": {
+        "safe-result": {
+          "speaker": "Cyber Didi",
+          "text": "You kept the ordinary photo and did not install the unexpected file."
+        }
+      },
+      "actions": {
+        "report": "Report on Chakshu · practice",
+        "replay": "Replay"
+      }
+    },
+    "reported": {
+      "title": "Practice report",
+      "messages": {
+        "report-result": {
+          "speaker": "Practice Chakshu",
+          "text": "Practice report complete. Nothing was sent outside the game."
+        }
+      },
+      "actions": {}
+    },
+    "loss": {
+      "title": "Practice app warning",
+      "messages": {
+        "loss-result": {
+          "speaker": "Cyber Didi",
+          "text": "The simulated app requested access to messages and notifications."
+        }
+      },
+      "actions": {
+        "report-file": "Report on Chakshu · practice",
+        "rewind": "Rewind"
+      }
+    }
+  },
+  "redFlags": {
+    "apk": "The attachment is an installable APK, not an invite image.",
+    "urgency": "The sender pressures you to install it now."
+  },
+  "scamCard": {
+    "cardTitle": "The wedding file",
+    "cardTrick": "App installer disguised as an invitation",
+    "cardWarning": "An APK is an app installer, not an invitation image.",
+    "cardDefense": "Verify with the known sender and do not install an unexpected file."
+  },
+  "reflections": {
+    "safe": {
+      "didWell": "You viewed the genuine photo and left the app file alone.",
+      "risk": "Installing it could expose messages or codes.",
+      "habit": "Check the file type before opening an attachment.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "verified": {
+      "didWell": "You checked the file name and chose the normal image.",
+      "risk": "An APK can install an app with access to the phone.",
+      "habit": "Do not install files sent unexpectedly in a chat.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "reported": {
+      "didWell": "You kept the real invitation and reported the suspicious file.",
+      "risk": "A disguised app could read private notifications.",
+      "habit": "Use a known chat to verify attachments.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    },
+    "loss": {
+      "didWell": "You saw the practice app request phone access.",
+      "risk": "Installing the file could expose texts and one-time codes.",
+      "habit": "Cancel unexpected app installs.",
+      "realLife": "If no money was lost, report the suspicious communication on Chakshu through sancharsaathi.gov.in."
+    }
+  }
+}
